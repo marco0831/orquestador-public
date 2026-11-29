@@ -1,0 +1,29 @@
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # config/integrity.py compara config/ contra HEAD
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Instalar dependencias (lockfile)
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.lock
+          python -m pip install -e . --no-deps
+      - name: Suite
+        env:
+          PYTHONUTF8: "1"
+        run: python scripts/run_tests.py

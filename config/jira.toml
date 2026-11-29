@@ -1,0 +1,30 @@
+# Etapa 9b: acceso a Jira de SOLO LECTURA. El token NO va aquí: se lee de la variable de entorno `token_env`.
+# Verificado en docs/etapa9b-fase0.md. Los puntos marcados allí como pendientes se confirman en 9b.8.
+
+# Valores de EJEMPLO. Los reales van en [jira.site] de orq.local.toml o en ORQ_JIRA_HOST / ORQ_JIRA_EMAIL / ORQ_JIRA_CLOUD_ID.
+[site]
+host = "example.atlassian.net"         # solo se acepta un *.atlassian.net (el token nunca sale a otro host)
+cloud_id = "00000000-0000-0000-0000-000000000000"
+api_base = "site"                       # "site" = https://<host>/rest/api/3 | "gateway" = https://api.atlassian.com/ex/jira/<cloud_id>/rest/api/3
+email = "you@example.com"               # correo de la cuenta dueña del token (autenticación básica)
+token_env = "JIRA_API_TOKEN"
+timeout_s = 20
+
+[inbox]
+# Estados por NOMBRE (no por categoría: «Por hacer» tiene categoría indeterminate). Sin filtro por sprint (campo no confiable).
+jql = 'assignee = currentUser() AND status in ("Por hacer", "En curso") ORDER BY priority DESC, key ASC'
+max_results = 50
+max_pages = 5
+
+[take]
+max_comments = 20                       # tope de --comments
+
+[auto]
+# `orq auto` (ADR 0033): SOLO toma tickets asignados a ti, en los estados de [inbox], con la etiqueta `label`.
+# El repo sale de UNA etiqueta de `repo_labels` (ninguna o varias = no se toma). `full_label` pide modo full si el repo lo admite.
+label = "orq"
+repo_labels = { "orq-staff" = "staffpanel", "orq-metria" = "metria", "orq-candidato" = "candidato" }
+mode = "verify"
+full_label = "orq-full"
+interval_min = 10
+max_new_per_cycle = 2

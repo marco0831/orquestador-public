@@ -1,0 +1,9 @@
+.venv/
+data/
+logs/
+__pycache__/
+*.pyc
+*.egg-info/
+data.migrated/
+logs.migrated/
+orq.local.toml

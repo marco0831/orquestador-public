@@ -1,0 +1,1 @@
+"""Orquestador multiagente local."""

@@ -1,0 +1,15 @@
+# Copia este archivo como `orq.local.toml` (raíz del checkout; está en .gitignore) para indicar dónde clonaste el workspace.
+# Equivale a la variable de entorno ORQ_WORKSPACE (que tiene prioridad).
+# Las rutas de config/repos.toml que cuelgan de su [workspace] root se trasladan a esta raíz; las relativas cuelgan de ella.
+[workspace]
+root = "/home/tu-usuario/workspace"   # Windows: 'C:\Users\tu-usuario\involve'
+
+# Opcional: datos reales de tu sitio Jira (config/jira.toml solo trae ejemplos). También: ORQ_JIRA_HOST / ORQ_JIRA_EMAIL / ORQ_JIRA_CLOUD_ID.
+# [jira.site]
+# host = "tu-sitio.atlassian.net"
+# cloud_id = "00000000-0000-0000-0000-000000000000"
+# email = "tu-correo@example.com"
+
+# Cuenta de GitHub autorizada para publicar (release). También: ORQ_GH_LOGIN. Sin ella el release se niega.
+# [github]
+# login = "tu-login"

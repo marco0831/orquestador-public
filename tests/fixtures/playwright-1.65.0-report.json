@@ -1,0 +1,185 @@
+{
+  "config": {
+    "argv": [
+      "C:\\nvm4w\\nodejs\\node.exe",
+      "C:\\Users\\usuario\\involve\\_wt\\metria-S83\\node_modules\\@playwright\\test\\cli.js",
+      "test"
+    ],
+    "configFile": "C:\\Users\\usuario\\involve\\_wt\\metria-S83\\playwright.config.ts",
+    "rootDir": "C:/Users/usuario/involve/_wt/metria-S83/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/usuario/involve/_wt/metria-S83/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/usuario/involve/_wt/metria-S83/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.e2e.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\usuario\\involve\\_wt\\metria-S83\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "C:\\Users\\usuario\\involve\\_wt\\metria-S83\\e2e",
+        "snapshotDir": "C:\\Users\\usuario\\involve\\_wt\\metria-S83\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.e2e.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4418",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.18 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": {
+      "command": "npx ng run mfe-metria:serve-original:development --host 127.0.0.1 --port 4418",
+      "url": "http://127.0.0.1:4418/",
+      "reuseExistingServer": false,
+      "timeout": 180000,
+      "stdout": "ignore",
+      "stderr": "pipe",
+      "env": {
+        "METRIA_API_TARGET": "http://127.0.0.1:9",
+        "NG_CLI_ANALYTICS": "false"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "assigned-tests-empty.e2e.ts",
+      "file": "assigned-tests-empty.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "pruebas asignadas: estado vacío sin datos",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "served",
+                  "description": "/api/v1/metria/admin/dashboard, /api/v1/metria/admin/dashboard/attention, /api/v1/metria/admin/evaluations/active, /api/v1/metria/admin/centro/roster, /api/v1/metria/admin/centro/kpis, /api/v1/metria/admin/dashboard/attention"
+                },
+                {
+                  "type": "blocked-external",
+                  "description": "EXT GET https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5242,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-17T17:31:48.541Z",
+                  "annotations": [
+                    {
+                      "type": "served",
+                      "description": "/api/v1/metria/admin/dashboard, /api/v1/metria/admin/dashboard/attention, /api/v1/metria/admin/evaluations/active, /api/v1/metria/admin/centro/roster, /api/v1/metria/admin/centro/kpis, /api/v1/metria/admin/dashboard/attention"
+                    },
+                    {
+                      "type": "blocked-external",
+                      "description": "EXT GET https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a1bd884d5ec1c83532b2-d86163646e8d0c3e8cc5",
+          "file": "assigned-tests-empty.e2e.ts",
+          "line": 58,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-17T17:31:32.307Z",
+    "duration": 22388.212,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

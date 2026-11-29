@@ -1,0 +1,125 @@
+# Perfiles de permisos por agente. Ningún agente puede escribir este archivo (vive fuera de su cwd);
+# el arranque verifica que esté comprometido y sin cambios (integridad contra la versión de Git).
+#
+# Reglas que el cargador EXIGE (si no se cumplen, el arranque aborta):
+#  - Bash solo con patrones EXACTOS en `allowed` (sin comodines `*` ni `?`).
+#  - Read/Grep/Glob/Edit/Write SIEMPRE con alcance de ruta: sin alcance, un agente puede leer y escribir
+#    fuera de su cwd (experimento S14). `./**` confina al directorio de trabajo (worktree).
+#  - La regla Edit(<alcance>) gobierna TAMBIÉN a Write: Write(<alcance>) sin su Edit(<alcance>) no concede
+#    nada (diagnóstico de la Etapa 6). Un agente con escritura necesita Edit(<alcance>).
+#  - Cada herramienta citada en `allowed` debe estar en `tools` (--tools y --allowedTools van juntos).
+#  - Agentes previos al GATE-PLAN (pre_gate_agents) no reciben Edit, Write, Bash ni PowerShell.
+#  - writes = false => ninguna herramienta de escritura ni de ejecución.
+#  - Los agentes deben coincidir exactamente con los de models.toml.
+
+[policy]
+pre_gate_agents = ["explorador", "analista", "ux_validator"]
+# Rutas protegidas contra Edit/Write para TODOS los agentes (scripts npm = ejecución arbitraria).
+protected_write_paths = [
+  "package.json", "package-lock.json", "angular.json", "scripts/**", ".claude/**",
+  ".git*", ".git/**", "node_modules/**", ".orchestrator/**",
+  # Etapa 12: el build de Gradle también ejecuta código arbitrario.
+  "build.gradle.kts", "settings.gradle.kts", "gradle/**", "gradlew", "gradlew.bat", "gradle.properties",
+]
+# Etapa 12: perfiles con valores literales en Git (application-local/test.yml), llaves y certificados. application.yml SÍ se lee.
+protected_read_paths = [".env*", "**/application-*.yml", "**/application-*.yaml", "**/application-*.properties", "**/bootstrap*.yml",
+  "**/*.pem", "**/*.key", "**/*.p12", "**/*.jks"]
+# Los agentes no ejecutan Git: lo hace el orquestador (GitGuard).
+denied_bash = ["git *"]
+# Etapa 12: rutas protegidas contra Edit/Write para TODOS salvo su dueño (que solo las alcanza con sus reglas Edit exactas).
+[policy.owned_paths]
+# Etapa 12 F4: debe coincidir EXACTAMENTE con plan_owners.INFRA_PATTERNS (lo exige una prueba).
+devops = ["**/Dockerfile*", "**/docker-compose*.yml", "**/docker-compose*.yaml", "**/compose*.yml", "**/compose*.yaml",
+  "docker/**", "**/entrypoint.sh", "**/Jenkinsfile", "scripts/*.sh", ".github/workflows/**", "amplify.yml", "infra/**",
+  "k8s/**", "helm/**"]
+
+[agents.explorador]               # ADR 0038: lee y localiza para el planificador; el orquestador vuelve a leer lo que señala
+tools = ["Read", "Grep", "Glob"]
+allowed = ["Read(./**)", "Grep(./**)", "Glob(./**)"]
+writes = false
+
+[agents.analista]                 # ADR 0038: SIN herramientas (`--tools ""` + lista negra, S11); recibe el dossier del orquestador
+tools = []
+allowed = []
+writes = false
+context_only = true
+
+[agents.ux_validator]
+tools = ["Read", "Grep", "Glob"]
+allowed = ["Read(./**)", "Grep(./**)", "Glob(./**)"]
+writes = false
+
+[agents.frontend_implementer]       # sin `npm test` mientras el angular.json de metria/candidato no lo soporte (Fase B)
+tools = ["Read", "Edit", "Write", "Grep", "Glob", "Bash"]
+allowed = ["Read(./**)", "Grep(./**)", "Glob(./**)", "Edit(./**)", "Write(./**)", "Bash(npm run build)"]
+writes = true
+
+[agents.code_reviewer]            # ADR 0038 F3: SIN herramientas; diff, plan_files completos y usos los arma el orquestador
+tools = []
+allowed = []
+writes = false
+context_only = true
+
+[agents.unit_tester]
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]
+allowed = ["Read(./**)", "Grep(./**)", "Glob(./**)", "Edit(**/*.spec.ts)", "Write(**/*.spec.ts)", "Bash(npm test -- --watch=false)"]
+writes = true
+write_scope = ["**/*.spec.ts"]
+
+[agents.e2e_tester]               # Etapa 8.2b: habilitado (Playwright mergeado en metria, 8.1b); `npm run test:e2e` exacto, solo e2e/**
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]
+allowed = ["Read(./**)", "Grep(./**)", "Glob(./**)", "Edit(e2e/**)", "Write(e2e/**)", "Bash(npm run test:e2e)"]
+writes = true
+write_scope = ["e2e/**"]
+
+[agents.api_tester]               # Etapa 7: el script exacto y las credenciales se definen entonces
+enabled = false
+stage = 7
+tools = ["Read"]
+allowed = ["Read(./**)"]
+writes = false
+
+[agents.final_validator]          # decide Python; haiku solo redacta el resumen
+tools = ["Read"]
+allowed = ["Read(./**)"]
+writes = false
+
+[agents.release_manager]          # haiku solo redacta el commit y el comentario
+tools = ["Read"]
+allowed = ["Read(./**)"]
+writes = false
+
+# ---- Etapa 12 (diseño aprobado 2026-11-28) ------------------------------------------------------------------------
+# Registrados SIEMPRE pero `enabled = false` hasta que cumplan las seis condiciones (F3 backend, F4 devops): `apply` los rechaza.
+[agents.backend_implementer]      # solo src/main; compila para iterar (la evidencia la corre el orquestador, S12e)
+enabled = true
+stage = 12
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]
+allowed = ["Read(./**)", "Grep(./**)", "Glob(./**)", "Edit(src/main/**)", "Write(src/main/**)", "Bash(./gradlew --no-daemon compileJava)"]
+writes = true
+write_scope = ["src/main/**"]
+
+[agents.backend_unit_tester]      # solo src/test
+enabled = true
+stage = 12
+tools = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]
+allowed = ["Read(./**)", "Grep(./**)", "Glob(./**)", "Edit(src/test/**)", "Write(src/test/**)", "Bash(./gradlew --no-daemon test)"]
+writes = true
+write_scope = ["src/test/**"]
+
+[agents.devops]                   # Etapa 12 F4: habilitado. Sin Bash; solo sus owned_paths. Corre en el nodo implementer.
+enabled = true
+stage = 12
+tools = ["Read", "Grep", "Glob", "Edit", "Write"]
+allowed = ["Read(./**)", "Grep(./**)", "Glob(./**)",
+  "Edit(**/Dockerfile*)", "Write(**/Dockerfile*)", "Edit(**/docker-compose*.yml)", "Write(**/docker-compose*.yml)",
+  "Edit(**/docker-compose*.yaml)", "Write(**/docker-compose*.yaml)", "Edit(**/compose*.yml)", "Write(**/compose*.yml)",
+  "Edit(**/compose*.yaml)", "Write(**/compose*.yaml)",
+  "Edit(docker/**)", "Write(docker/**)", "Edit(**/entrypoint.sh)", "Write(**/entrypoint.sh)",
+  "Edit(**/Jenkinsfile)", "Write(**/Jenkinsfile)", "Edit(scripts/*.sh)", "Write(scripts/*.sh)",
+  "Edit(.github/workflows/**)", "Write(.github/workflows/**)", "Edit(amplify.yml)", "Write(amplify.yml)",
+  "Edit(infra/**)", "Write(infra/**)", "Edit(k8s/**)", "Write(k8s/**)", "Edit(helm/**)", "Write(helm/**)"]
+writes = true
+write_scope = ["**/Dockerfile*", "**/docker-compose*.yml", "**/docker-compose*.yaml", "**/compose*.yml", "**/compose*.yaml",
+  "docker/**", "**/entrypoint.sh", "**/Jenkinsfile", "scripts/*.sh", ".github/workflows/**", "amplify.yml", "infra/**",
+  "k8s/**", "helm/**"]

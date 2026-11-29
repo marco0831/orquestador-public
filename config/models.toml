@@ -1,0 +1,71 @@
+# Política de modelos. Esta sección solo puede ESTRECHAR la política dura del código:
+# alias permitidos {haiku, sonnet, opus}; efforts permitidos {low, medium}.
+[policy]
+allowed_aliases = ["haiku", "sonnet", "opus"]
+allowed_efforts = ["low", "medium"]
+
+[agents.explorador]
+alias = "sonnet"
+effort = "low"
+justification = "ADR 0038: solo localiza archivos y rangos (Read/Grep/Glob); no planea. Barato para no gastar opus en leer."
+
+[agents.analista]
+alias = "opus"
+effort = "medium"
+justification = "ADR 0038: planificador SIN herramientas sobre el dossier del orquestador; opus solo piensa (S11c: 0.22 USD/plan)."
+
+[agents.ux_validator]
+alias = "sonnet"
+effort = "low"
+justification = "Validación UX acotada y de solo lectura; effort bajo basta."
+
+[agents.frontend_implementer]
+alias = "sonnet"
+effort = "medium"
+justification = "Implementa el plan aprobado; requiere razonamiento moderado sobre código."
+
+[agents.code_reviewer]
+alias = "opus"
+effort = "medium"
+justification = "Revisión independiente contra AGENTS.md; modelo más capaz, effort acotado."
+
+[agents.unit_tester]
+alias = "sonnet"
+effort = "low"
+justification = "Escribe specs sobre código ya revisado; tarea acotada."
+
+[agents.e2e_tester]
+alias = "sonnet"
+effort = "medium"
+justification = "Escenarios E2E exigen más razonamiento sobre flujos de usuario."
+
+[agents.api_tester]
+alias = "haiku"
+effort = "medium"
+justification = "Llamadas contra DEV a partir de contratos; haiku es suficiente y barato."
+
+[agents.final_validator]
+alias = "haiku"
+effort = "low"
+justification = "Decide Python determinista; haiku solo redacta el resumen."
+
+[agents.release_manager]
+alias = "haiku"
+effort = "low"
+justification = "Haiku solo redacta el commit; el resto es determinista."
+
+# ---- Etapa 12 (diseño aprobado 2026-11-28): registrados siempre; se habilitan en F3 (backend) y F4 (devops).
+[agents.backend_implementer]
+alias = "sonnet"
+effort = "medium"
+justification = "Etapa 12: implementa el plan aprobado en src/main de un servicio Spring; razonamiento moderado sobre Java."
+
+[agents.backend_unit_tester]
+alias = "sonnet"
+effort = "low"
+justification = "Etapa 12: escribe pruebas en src/test sobre código ya revisado; tarea acotada."
+
+[agents.devops]
+alias = "sonnet"
+effort = "medium"
+justification = "Etapa 12: Dockerfile, compose y Jenkinsfile de un servicio; sin Bash, gates siempre humanos."

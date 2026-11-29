@@ -1,0 +1,51 @@
+# Límites de los agentes REALES. El tope por TAREA es opcional (tasks create --max-usd; por defecto, scheduler.toml); aquí van los de CADA run.
+# `max_budget_usd` es --max-budget-usd de Claude Code: corta DESPUÉS del turno que lo excede (S2), por eso el control real
+# del gasto es el SpendGuard del orquestador (se verifica antes de lanzar). Este archivo está bajo integridad de Git.
+
+[policy]
+contract_retries = 1          # reintentos si la salida no cumple el contrato (se cobra cada run)
+max_diff_chars = 60000        # diff máximo que recibe el reviewer; si se trunca, NO puede aprobar
+build_timeout_s = 900         # `npm run build` ejecutado por el orquestador tras el implementer
+review_context_chars = 80000  # ADR 0038 F3: contexto del reviewer sin herramientas (CLAUDE.md, plan_files completos, usos); aparte del diff
+review_max_symbols = 15       # símbolos cambiados cuyos usos busca el orquestador fuera del plan
+review_max_hits = 10          # apariciones mostradas por símbolo (2 líneas de contexto)
+
+[agents.explorador]             # ADR 0038
+timeout_s = 600
+max_budget_usd = 0.40
+
+[agents.analista]               # ADR 0038: opus sin herramientas (S11c: 0.22 USD con un dossier de 40k)
+timeout_s = 900
+max_budget_usd = 1.00
+
+[agents.ux_validator]
+timeout_s = 600
+max_budget_usd = 0.40
+
+[agents.frontend_implementer]
+timeout_s = 1200
+max_budget_usd = 1.00
+
+[agents.code_reviewer]
+timeout_s = 900
+max_budget_usd = 1.00
+
+[agents.unit_tester]            # modo verify (Etapa 8); aún fuera de REAL_AGENTS
+timeout_s = 900
+max_budget_usd = 0.60
+
+[agents.e2e_tester]             # modo verify (Etapa 8.2b)
+timeout_s = 1200
+max_budget_usd = 1.00
+
+[agents.backend_implementer]    # Etapa 12 F3d: implementa en src/main de un servicio Spring
+timeout_s = 1200
+max_budget_usd = 1.00
+
+[agents.backend_unit_tester]    # Etapa 12 F3d: pruebas en src/test; `./gradlew test` tarda ~15-40 s (S12c)
+timeout_s = 1200
+max_budget_usd = 0.60
+
+[agents.devops]                 # Etapa 12 F4: Dockerfile/compose/workflows; sin Bash (la validación la corre el orquestador)
+timeout_s = 900
+max_budget_usd = 0.60

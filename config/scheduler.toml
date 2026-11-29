@@ -1,0 +1,47 @@
+[scheduler]
+max_concurrent_tasks = 2     # se revisa en la Etapa 7
+max_retries = 3              # reintentos reviewer -> implementer antes de intervención humana
+
+[spend]
+# Sin topes por tarea ni diarios (ADR 0039): el gasto se registra y no frena nada. Solo queda el AVISO diario de abajo.
+# per_task_usd: quitado (sin tope por tarea)
+alerta_diaria_usd = 200.00   # AVISO (canal de notificaciones, una vez al día, fecha local): solo avisa, no frena ningún run
+# Reserva por lanzamiento según modelo [supuesto, recalibrar con la medición de la Etapa 4].
+[spend.reserve_usd]
+haiku = 0.05
+sonnet = 0.40
+opus = 0.80
+# Reserva calibrada por AGENTE con los datos reales (scripts/etapa7_calibracion.py): ceil(2 x máximo observado), SOLO con >= 3 corridas.
+# Los agentes sin muestra suficiente conservan la reserva de su modelo (arriba), que es la conservadora. Se recalibra con nuevos datos.
+[spend.reserve_by_agent_usd]
+# analista = 0.36 se retiró (ADR 0038): se calibró con sonnet y con herramientas; con opus rige la reserva del modelo (0.80) hasta tener >= 3 corridas.
+
+[locks]
+max_wait_minutes = 60     # espera máxima por bloqueos de archivos de otra tarea; luego HUMAN-INTERVENTION
+
+[ports]
+# Puerto por tarea para servir la app en las pruebas E2E (Etapa 8): base + hash(tarea) % count, con verificación de puerto libre.
+base = 4400
+count = 100
+
+# --- Etapa 10b: autonomía operativa -----------------------------------------------------------
+[watch]
+poll_s = 1.0                 # segundos entre sondeos en `run --watch` (waiting_gate / waiting_lock)
+
+[gates]
+# GATE-CIERRE: "always" = solo persona; "when_green" = el scheduler aprueba solo si la evidencia está en verde
+# (build/unit/e2e OK, sin halt). GATE-RELEASE y HUMAN-INTERVENTION NUNCA son automáticos.
+cierre = "when_green"
+# GATE-PLAN: "always" = solo persona; "when_low_risk" = se aprueba solo (usuario auto:low_risk) si el plan es trivial/small, <= 3 archivos,
+# sin preguntas abiertas, sin API, sin cambios de UX pedidos y sin ningún motivo de ADR (riesgo high, rutas, dependencias, API nueva). ADR 0033.
+plan = "when_low_risk"
+# MODO CHAT (ADR 0035): false = todo como siempre (consola real, teclear id y hash). true = la skill /orq propone y con tu "ok" en el chat
+# crea la tarea, la lanza y aprueba GATE-PLAN (atado al plan_hash que viste); GATE-RELEASE se aprueba solo si todo está en verde
+# (build/unit/e2e OK, review OK, sin motivos de ADR); si no, te pregunta. HUMAN-INTERVENTION sigue siendo tuyo.
+chat = true
+# UX EN EL PLAN (ADR 0037): "off" = como antes (UX solo como notas). "major"/"minor" = si UX encuentra algo de esa severidad o mayor,
+# el analista rehace el plan INCORPORÁNDOLO (o lo justifica como descartado) ANTES de GATE-PLAN; el reviewer exige lo aplicado.
+ux_apply = "minor"
+
+[retire]
+auto_clean_on_done = true    # al `done`, retira worktree limpio (sin TTY); si hay cambios sin confirmar, no toca nada

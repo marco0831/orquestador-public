@@ -1,0 +1,4 @@
+{
+ "_comentario": "Clases o módulos que NO se pueden aislar y corren AL FINAL, en serie, tras la fase paralela (scripts/run_tests.py). Formato: 'tests.modulo.Clase' o 'tests.modulo'. Vacío: con TEMP, ORQUESTADOR_HOME y puertos por proceso, todo se aísla.",
+ "units": []
+}

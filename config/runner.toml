@@ -1,0 +1,16 @@
+[runner]
+# Versión de Claude Code contra la que se validaron los flags. El arranque compara con
+# `claude --version` y ABORTA si difiere (revalidar flags antes de actualizar este valor).
+validated_version = "2.1.326"
+# Vacío = resolver con PATH (shutil.which).
+claude_path = ""
+default_timeout_s = 300
+logs_dir = "logs"
+
+[rate_limit]
+# Rechazo por límite de tasa/uso (el runner lo detecta en stream-json): reintenta con espera creciente; agotados los intentos, la tarea
+# va a HUMAN-INTERVENTION con el motivo. No cuenta como fallo del agente ni gasta los reintentos reviewer->implementer.
+max_attempts = 4          # lanzamientos totales por llamada
+initial_wait_s = 30.0
+factor = 2.0
+max_wait_s = 300.0

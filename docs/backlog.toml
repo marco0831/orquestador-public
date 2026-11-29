@@ -1,0 +1,122 @@
+# Backlog operativo del orquestador (solo lectura en la TUI).
+# status: hecho | en_curso | espera_persona | pendiente | bloqueado
+# lane:   autonomia | persona | producto | deuda
+
+[[items]]
+id = "10b.1"
+title = "Reanudación tras gate (watch interno)"
+detail = "Scheduler.watch espera waiting_gate/waiting_lock y reanuda."
+status = "hecho"
+lane = "autonomia"
+
+[[items]]
+id = "10b.2"
+title = "CLI --watch"
+detail = "run --real --watch --tasks … confirma el id una sola vez."
+status = "hecho"
+lane = "autonomia"
+
+[[items]]
+id = "10b.hint"
+title = "resume_hint con --watch"
+detail = "Mensaje tras approve/reject menciona watch y run puntual."
+status = "hecho"
+lane = "autonomia"
+
+[[items]]
+id = "10b.3"
+title = "Política de gates en config"
+detail = "gates.cierre = always|when_green en scheduler.toml."
+status = "hecho"
+lane = "autonomia"
+
+[[items]]
+id = "10b.4"
+title = "Auto-retire worktrees limpios"
+detail = "retire.auto_clean_on_done; dirty no se toca."
+status = "hecho"
+lane = "autonomia"
+
+[[items]]
+id = "10b.5"
+title = "Auto GATE-CIERRE when_green"
+detail = "Usuario auto:when_green; huella + decide(auto=True)."
+status = "hecho"
+lane = "autonomia"
+
+[[items]]
+id = "commit-10b"
+title = "Commit de 10b.1/10b.2"
+detail = "Subido a github.com/<gh-login>/orquestador (aff3a74)."
+status = "hecho"
+lane = "autonomia"
+
+[[items]]
+id = "tui-manual"
+title = "Prueba manual TUI (consola Windows)"
+detail = "M-A / M-B / M-C en ORQUESTADOR_HOME temporal; pegado §1.7."
+status = "espera_persona"
+lane = "persona"
+
+[[items]]
+id = "dev-protect"
+title = "Protección de dev + plan org"
+detail = "Confirmar con admin; hoy protected:false en los 3 repos."
+status = "espera_persona"
+lane = "persona"
+
+[[items]]
+id = "pat-fg"
+title = "PAT fine-grained para gh"
+detail = "Si la org lo permite; si no, riesgo keyring aceptado."
+status = "espera_persona"
+lane = "persona"
+
+[[items]]
+id = "jira-token"
+title = "Tipo de token Jira (alcances vs clásico)"
+detail = "Define riesgo de escritura; ver modelo-amenaza §1.8."
+status = "espera_persona"
+lane = "persona"
+
+[[items]]
+id = "full-metria"
+title = "Habilitar full en metria"
+detail = "Cambio repos.toml bajo integridad; tras evidencia GATE-RELEASE."
+status = "espera_persona"
+lane = "producto"
+
+[[items]]
+id = "full-candidato"
+title = "Habilitar full en candidato"
+detail = "Igual que metria; staffpanel ya tiene full (9.7)."
+status = "espera_persona"
+lane = "producto"
+
+[[items]]
+id = "baseline-cache"
+title = "Caché baseline npm test por SHA"
+detail = "Medir primero; si el costo es despreciable, no implementar."
+status = "pendiente"
+lane = "deuda"
+
+[[items]]
+id = "capa3-ignored"
+title = "Capa 3 sobre archivos ignorados"
+detail = "Fuera de node_modules/.angular/dist/coverage/reports."
+status = "pendiente"
+lane = "deuda"
+
+[[items]]
+id = "jira-comments-page"
+title = "Paginación de comentarios Jira"
+detail = "--comments N solo lee la primera página hoy."
+status = "pendiente"
+lane = "deuda"
+
+[[items]]
+id = "logs-purge"
+title = "Política retención logs + logs purge"
+detail = "Sin política; logs pueden contener secretos leídos."
+status = "pendiente"
+lane = "deuda"

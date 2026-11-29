@@ -1,0 +1,21 @@
+# Presets por tecnología (Etapa 12, diseño aprobado 2026-11-28; docs/etapa12-diseno.md). Cada repo de repos.toml declara `stack`.
+# `build` y `unit` son los comandos AUTORITATIVOS que ejecuta el orquestador (los agentes solo iteran). Bajo integridad de Git.
+# F1: solo se cargan y validan. El flujo los usa desde la F3.
+
+[stacks.angular-npm]
+implementer = "frontend_implementer"
+unit_tester = "unit_tester"
+build = "npm run build"
+unit = "npm test -- --watch=false"
+test_report = "npm-count"
+
+[stacks.spring-gradle]
+implementer = "backend_implementer"
+unit_tester = "backend_unit_tester"
+build = "./gradlew --no-daemon build -x test"        # S12a: Git Bash; S12b: 34 s en frío, 12 s con caché
+unit = "./gradlew --no-daemon test"                  # S12c: sin Docker se omiten las pruebas de integración
+test_report = "junit-xml"
+junit_dir = "build/test-results/test"
+env = { AWS_REGION = "us-east-1" }                   # F6 [V]: sin región el SDK de AWS tumba 300/483 pruebas; valor ficticio (LocalStack)
+requires_docker = true                               # decisión 3: verify de backend exige Docker arriba
+requires_maven_local = ["com/involve/core-starter", "com/involve/core-contract", "com/involve/core-starter-test"]   # [V] ~/.m2 tras publishToMavenLocal
