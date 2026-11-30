@@ -45,10 +45,8 @@ junction en Windows, symlink en macOS/Linux. Limitación: `jira auth` cifra con 
 **Skill de Claude Code `/orq`** (opcional): copia `.claude/skills/orq/SKILL.md` de este repo a `<WORKSPACE>/.claude/skills/orq/SKILL.md` (o a
 `~/.claude/skills/orq/` para todos tus proyectos); Claude Code la detecta al abrir una sesión en esa carpeta.
 
-## Pendiente antes de publicar
-- Elegir y añadir un `LICENSE`.
-- El historial de Git conserva datos internos de versiones anteriores (rutas, cuentas, nombres de organización). Publica con
-  historial nuevo (p. ej. un repo nuevo a partir de un único commit del árbol actual), no empujando este historial.
+## Licencia
+MIT. Ver [`LICENSE`](LICENSE).
 
 ## Instalación
 ```powershell
