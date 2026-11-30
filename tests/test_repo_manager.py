@@ -1,5 +1,6 @@
 import os
 import subprocess
+import sys
 import unittest
 import uuid
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 from orquestador.config.repos import validate_repos
 from orquestador.errors import OrchestratorError
 from orquestador.git.guard import GitBlocked
+from orquestador.git.repo_manager import make_dir_link
 from orquestador.git.repo_manager import (LockfileMismatch, PushRefused, RepoManager, Worktree, WorktreeDirty)
 from tests.gitkit import git, install_fake_node_modules, make_env
 
@@ -230,8 +232,7 @@ class JunctionTests(RepoManagerBase):
         target = self.e.root / "destino-ajeno"
         target.mkdir()
         (target / "importante.txt").write_text("x")
-        subprocess.run(["cmd", "/c", "mklink", "/J", str(wt.path / "enlace"), str(target)],
-                       capture_output=True, check=True)
+        make_dir_link(wt.path / "enlace", target)       # junction en Windows, symlink en macOS/Linux
         try:
             with self.assertRaises(WorktreeDirty):
                 self.rm.remove_worktree(wt)

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from orquestador.db import tasks as T
 from orquestador.git.deps_check import check_installed_tree
-from orquestador.git.repo_manager import NodeModulesMismatch
+from orquestador.git.repo_manager import NodeModulesMismatch, is_dir_link
 from orquestador.graph.nodes import Behavior
 from tests.gitkit import HIDDEN_LOCK_TEXT, LOCK, PKG_ENTRY, git, install_fake_node_modules
 from tests.graphkit import kit
@@ -113,7 +113,7 @@ class JunctionNodeModulesTests(RepoManagerBase):
     def test_consistent_tree_links(self):
         install_fake_node_modules(self.e.repo)
         link = self.rm.link_node_modules(self.new_wt())
-        self.assertTrue(os.path.isjunction(link))
+        self.assertTrue(is_dir_link(link))
 
     def test_lockfiles_equal_but_installed_version_differs_blocks_the_junction(self):
         bad = {"name": "x", "lockfileVersion": 3, "packages": {"node_modules/paquete": {**PKG_ENTRY, "version": "1.0.1"}}}

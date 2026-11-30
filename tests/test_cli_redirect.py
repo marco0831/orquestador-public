@@ -25,7 +25,8 @@ class RedirectedOutputTests(CliTasksBase):
     def test_gate_show_with_stdout_redirected_survives_characters_outside_cp1252(self):
         self.assertEqual(self.cli("tasks", "create", "--repo", "metria", "--mode", "experiment", "--title", "t",
                                   "--requirement-file", str(self.req), "--id", "T-U")[0], 0)
-        code, _ = self.redirected("run", "--stub-nodes")
+        with mock.patch("orquestador.git.repo_manager.RepoManager.readiness", return_value=None):   # no depende de node_modules de la máquina
+            code, _ = self.redirected("run", "--stub-nodes")
         self.assertEqual(code, 0)
         with mock.patch("orquestador.evidence.plan_evidence", return_value=["", "  evidencia: " + FUERA_DE_CP1252]):
             code, raw = self.redirected("gate", "show", "T-U")

@@ -239,6 +239,9 @@ class RepoManager:
         if os.path.lexists(link):
             raise OrchestratorError(f"ya existe {link}")
         make_dir_link(link, target)
+        if not os.path.isjunction(link):
+            # Un symlink (macOS/Linux) es un ARCHIVO para Git: `node_modules/` del .gitignore no lo cubre y saldría como no seguido.
+            self.ensure_excluded(wt.repo_short, "/node_modules")
         return link
 
     @staticmethod

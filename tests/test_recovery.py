@@ -1,4 +1,5 @@
 import subprocess
+from orquestador.runner.process import kill_tree_sync as _kill_tree_sync
 import sys
 import tempfile
 import time
@@ -53,7 +54,7 @@ class InstanceLockTests(unittest.TestCase):
             with self.assertRaises(InstanceBusy):
                 InstanceLock(self.path).acquire()
         finally:
-            subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+            _kill_tree_sync(p.pid)
             p.wait(timeout=30)
             p.stdout.close()
         # El SO libera el bloqueo al morir el titular, pero bajo carga (varios procesos de prueba + antivirus) puede tardar un instante tras `wait()`:

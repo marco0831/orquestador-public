@@ -1,5 +1,6 @@
 import os
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -13,6 +14,9 @@ GH = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"
 
 
 def junction(link: Path, target: Path):
+    if sys.platform != "win32":                       # macOS/Linux: el equivalente es un symlink de directorio
+        os.symlink(target, link, target_is_directory=True)
+        return
     subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], capture_output=True, check=True)
 
 

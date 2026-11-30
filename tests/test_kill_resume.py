@@ -1,4 +1,5 @@
 import json
+from orquestador.runner.process import kill_tree_sync as _kill_tree_sync
 import subprocess
 import sys
 import tempfile
@@ -34,8 +35,7 @@ class KillResumeTests(unittest.TestCase):
                 self.assertEqual(count(entries(log), "reviewer"), 1, "el reviewer no arrancó")
                 self.assertEqual(count(entries(log), "reviewer", "end"), 0)
             finally:
-                subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"],
-                               capture_output=True)       # muere a mitad del reviewer
+                _kill_tree_sync(p.pid)       # muere a mitad del reviewer
                 p.wait(timeout=30)
                 p.stdout.close()
                 p.stderr.close()
@@ -79,7 +79,7 @@ class KillResumeWritingNodeTests(unittest.TestCase):
                 self.assertEqual(count(entries(log), "implementer"), 1)
                 self.assertEqual(count(entries(log), "implementer", "end"), 0)
             finally:
-                subprocess.run(["taskkill", "/PID", str(p.pid), "/F"], capture_output=True)    # SIN /T: el hijo queda huérfano
+                p.kill()    # SIN /T: el hijo queda huérfano
                 p.wait(timeout=30)
                 p.stdout.close()
                 p.stderr.close()
@@ -109,7 +109,7 @@ class KillResumeWritingNodeTests(unittest.TestCase):
                     db.close()
             finally:
                 if child_pid:
-                    subprocess.run(["taskkill", "/PID", str(child_pid), "/T", "/F"], capture_output=True)
+                    _kill_tree_sync(child_pid)
 
 
 if __name__ == "__main__":

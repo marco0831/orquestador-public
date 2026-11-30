@@ -16,7 +16,7 @@ from ..errors import OrchestratorError
 from ..spend import SpendGuard
 from .command import build_command, compose_append_prompt
 from . import process
-from .process import kill_tree
+from .process import SPAWN_KW, kill_tree
 from .spec import LaunchSpec
 from .stream import RateLimitSignal, StreamParser, StreamResult
 
@@ -164,7 +164,7 @@ class ClaudeRunner:
             proc = await asyncio.create_subprocess_exec(
                 *argv, cwd=str(spec.cwd), env=build_env(spec.extra_env),
                 stdin=asyncio.subprocess.PIPE if spec.prompt_via == "stdin" else asyncio.subprocess.DEVNULL,
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=STREAM_LIMIT,
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=STREAM_LIMIT, **SPAWN_KW,
             )
         except (OSError, asyncio.CancelledError) as e:
             # El proceso no llegó a existir (p. ej. WinError 206: línea de comandos demasiado larga) o se canceló justo mientras se

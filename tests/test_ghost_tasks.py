@@ -1,4 +1,5 @@
 """9.4a.1 (higiene): script de cancelación de tareas fantasma, estado de `ensure_task` y negativa de `run --stub-nodes` contra la base real."""
+from orquestador.runner.process import kill_tree_sync as _kill_tree_sync
 import hashlib
 import os
 import sqlite3
@@ -174,7 +175,7 @@ class GhostScriptTests(unittest.TestCase):
             self.assertIn("Abortado", out)
             self.assertEqual(self.statuses(), before)
         finally:
-            subprocess.run(["taskkill", "/PID", str(h.pid), "/T", "/F"], capture_output=True)
+            _kill_tree_sync(h.pid)
             h.wait(timeout=30)
             h.stdout.close()
         code, out = self.run_script("--real", home=self.home)                                # sin candado vivo, sobre el home temporal
@@ -231,6 +232,7 @@ class StubRunGuardTests(unittest.TestCase):
         e.update(LOCALAPPDATA=str(self.local), **kw)
         return e
 
+    @unittest.skipUnless(os.name == "nt", "la carpeta por defecto sale de %LOCALAPPDATA% solo en Windows")
     def test_is_default_home(self):
         self.assertTrue(paths.is_default_home(self.env()))
         self.assertFalse(paths.is_default_home(self.env(ORQUESTADOR_HOME=str(Path(self.tmp.name) / "otro"))))

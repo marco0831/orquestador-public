@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +23,10 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: -r requirements.lock
           python -m pip install -e . --no-deps
+      - name: Identidad de Git para los commits de prueba
+        run: |
+          git config --global user.name "orq-ci"
+          git config --global user.email "orq-ci@example.com"
       - name: Suite
         env:
           PYTHONUTF8: "1"

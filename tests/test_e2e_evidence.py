@@ -7,6 +7,7 @@ import socket
 import sys
 import tempfile
 import unittest
+import os
 from pathlib import Path
 
 from orquestador.agents.build import E2eRunner, parse_playwright_report
@@ -34,6 +35,7 @@ def spec(file, status="expected", n=1):
     return {"title": file, "file": file, "specs": [{"file": file, "tests": [{"status": status} for _ in range(n)]}]}
 
 
+@unittest.skipUnless(os.name == "nt", "el reporte real es de Windows (rutas C:/...)")
 class ParseRealReportTests(unittest.TestCase):
     def test_the_real_report_gives_stats_and_the_smoke_test_with_a_path_relative_to_the_worktree(self):
         rep = parse_playwright_report(FIXTURE, WT)

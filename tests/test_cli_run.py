@@ -1,5 +1,6 @@
 """Punto 2 de la Fase B: la instancia única se adquiere en `run` ANTES de abrir la base, crear checkpoints o construir nada.
 Procesos reales con un ORQUESTADOR_HOME temporal (nunca se toca la base real)."""
+from orquestador.runner.process import kill_tree_sync as _kill_tree_sync
 import inspect
 import os
 import re
@@ -50,7 +51,7 @@ class CliRunTests(unittest.TestCase):
 
     def tearDown(self):
         if self.holder:
-            subprocess.run(["taskkill", "/PID", str(self.holder.pid), "/T", "/F"], capture_output=True)
+            _kill_tree_sync(self.holder.pid)
             self.holder.wait(timeout=30)
             self.holder.stdout.close()
         self.tmp.cleanup()
@@ -74,7 +75,7 @@ class CliRunTests(unittest.TestCase):
         return sorted(str(p.relative_to(self.home)) for p in self.home.rglob("*"))
 
     def kill_holder(self):
-        subprocess.run(["taskkill", "/PID", str(self.holder.pid), "/T", "/F"], capture_output=True)
+        _kill_tree_sync(self.holder.pid)
         self.holder.wait(timeout=30)
         self.holder.stdout.close()
         self.holder = None
@@ -138,7 +139,7 @@ class CliRunTests(unittest.TestCase):
         code, out = self.run_cli("run", "--real", "--tasks", "T-1", "--max-usd", "1.0")
         self.assertEqual(code, 1)
         self.assertIn("otra instancia del orquestador", out)
-        self.assertEqual(self.files(), ["data", "data\\orchestrator.lock"])          # sin base, checkpoints, requerimientos ni logs
+        self.assertEqual(self.files(), ["data", str(Path("data", "orchestrator.lock"))])          # sin base, checkpoints, requerimientos ni logs
 
     # ---- la instancia única va PRIMERO ----
     def test_second_instance_is_refused_without_touching_database_checkpoints_or_logs(self):
@@ -146,7 +147,7 @@ class CliRunTests(unittest.TestCase):
         code, out = self.run_cli("run", "--stub-nodes")
         self.assertEqual(code, 1)
         self.assertIn("otra instancia del orquestador", out)
-        self.assertEqual(self.files(), ["data", "data\\orchestrator.lock"])     # solo el archivo del candado
+        self.assertEqual(self.files(), ["data", str(Path("data", "orchestrator.lock"))])     # solo el archivo del candado
 
     def test_second_instance_does_not_migrate_an_old_database(self):
         db = self.home / "data" / "domain.sqlite"

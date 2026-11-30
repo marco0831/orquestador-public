@@ -5,6 +5,7 @@ from pathlib import Path as _P
 VALIDATED = _lr(_P(__file__).resolve().parents[1] / "config" / "runner.toml").runner.validated_version
 import contextlib
 import io
+import re
 import os
 import shutil
 import tempfile
@@ -51,7 +52,7 @@ class CliTasksBase(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = cli.main(list(args))
-        return code, " ".join(out.getvalue().split())
+        return code, " ".join(re.sub(r"\x1b\[[0-9;]*m", "", out.getvalue()).split())    # sin colores ANSI de rich
 
     def create(self, *extra, tid="T-A1", mode="analysis", cap="1.00", repo="metria"):
         args = ["tasks", "create", "--repo", repo, "--mode", mode, "--title", "tarea de prueba",

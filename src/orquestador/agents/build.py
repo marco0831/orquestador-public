@@ -16,7 +16,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from ..runner.process import kill_tree
+from ..runner.process import SPAWN_KW, kill_tree
 from ..runner.runner import build_env
 
 TAIL_CHARS = 3000
@@ -185,7 +185,7 @@ class CommandRunner:
         timed_out = False
         with open(log, "wb") as fh:
             proc = await asyncio.create_subprocess_exec(*argv, cwd=str(worktree), env=build_env({**self._stack_env(task_id), **(env or {})}),
-                                                        stdin=asyncio.subprocess.DEVNULL, stdout=fh, stderr=asyncio.subprocess.STDOUT)
+                                                        stdin=asyncio.subprocess.DEVNULL, stdout=fh, stderr=asyncio.subprocess.STDOUT, **SPAWN_KW)
             try:
                 await asyncio.wait_for(proc.wait(), timeout=self.timeout_s)
             except asyncio.TimeoutError:

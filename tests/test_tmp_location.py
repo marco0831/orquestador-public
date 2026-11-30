@@ -9,6 +9,7 @@ from orquestador.runner.runner import ClaudeRunner
 
 
 class TmpLocationTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "rutas de %LOCALAPPDATA%: solo Windows")
     def test_default_tmp_is_under_orquestador_home_not_system_temp(self):
         env = {"LOCALAPPDATA": r"C:\Users\x\AppData\Local"}
         self.assertEqual(paths.tmp_dir(paths.home(env)), Path(r"C:\Users\x\AppData\Local\orquestador\tmp"))
