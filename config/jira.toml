@@ -23,7 +23,7 @@ max_comments = 20                       # tope de --comments
 # `orq auto` (ADR 0033): SOLO toma tickets asignados a ti, en los estados de [inbox], con la etiqueta `label`.
 # El repo sale de UNA etiqueta de `repo_labels` (ninguna o varias = no se toma). `full_label` pide modo full si el repo lo admite.
 label = "orq"
-repo_labels = { "orq-staff" = "staffpanel", "orq-metria" = "metria", "orq-candidato" = "candidato" }
+repo_labels = { "orq-prototipo" = "prototipo" }   # Jira no se usa en este checkout (2026-11-30); la lista no puede ir vacía
 mode = "verify"
 full_label = "orq-full"
 interval_min = 10

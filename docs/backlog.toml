@@ -120,3 +120,47 @@ title = "Política retención logs + logs purge"
 detail = "Sin política; logs pueden contener secretos leídos."
 status = "pendiente"
 lane = "deuda"
+
+# ---- Prototipos con el kit (prototype_involve). Propuesta: docs/propuesta-prototipos-kit.md (2026-11-30)
+
+[[items]]
+id = "proto.1"
+title = "Stack angular-pnpm"
+detail = "pnpm build/test, stack_argv con pnpm, deps contra pnpm-lock, prompts sin npm fijo, pnpm contracts previo."
+status = "pendiente"
+lane = "producto"
+
+[[items]]
+id = "proto.2"
+title = "Repos fuera del workspace"
+detail = "Resuelto por ubicación: el orquestador vive junto al prototipo (root = ..). external_roots solo si hace falta."
+status = "hecho"
+lane = "producto"
+
+[[items]]
+id = "proto.3"
+title = "Rama base del prototipo"
+detail = "Solo existe feat/integrar-genesis: crear dev o declararla base. Decide persona."
+status = "espera_persona"
+lane = "persona"
+
+[[items]]
+id = "proto.4"
+title = "Plantillas de tarea del kit"
+detail = "Contrato <dominio> y Construir hito N sin preguntas; dudas a ESTADO.md; experiment primero."
+status = "pendiente"
+lane = "producto"
+
+[[items]]
+id = "proto.5"
+title = "Verificación visual en worktree"
+detail = "Fase 2: start:mocks por puerto + pnpm captura al gate de cierre. Fase 1: /ajustar humano."
+status = "pendiente"
+lane = "producto"
+
+[[items]]
+id = "proto.6"
+title = "Método kit vs spec-anchored"
+detail = "method = kit por repo sin anchors ni G1. Verificar antes si el flujo hoy los exige."
+status = "pendiente"
+lane = "producto"
