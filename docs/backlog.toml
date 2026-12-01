@@ -164,3 +164,10 @@ title = "Método kit vs spec-anchored"
 detail = "method = kit por repo sin anchors ni G1. Verificar antes si el flujo hoy los exige."
 status = "pendiente"
 lane = "producto"
+
+[[items]]
+id = "proto.7"
+title = "Quitar el bloqueo de git push en el prototipo"
+detail = "Pedido por el usuario el 2026-12-01: obligar a una persona a hacer git push antes de cada run bloquea mucho. Hoy el worktree sale de origin/<base_branch>, así que los commits locales (IDEA/MVP) no llegan sin push. Opciones: (a) basar el worktree del prototipo en la rama local; (b) permitir push de la rama base con el «ok» en el chat (modo chat, ADR 0035). Choca con la regla «nunca push» del plugin doblecinco-sdd, AGENTS.md del kit y ADR 0005/0019: requiere ADR y decide persona."
+status = "pendiente"
+lane = "persona"
