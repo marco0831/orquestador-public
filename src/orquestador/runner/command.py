@@ -28,7 +28,9 @@ CONTEXT_ONLY_DENY = (
 # Presupuestos de CONTEXTO (caracteres), no límites de línea de comandos: el runner entrega el contexto por
 # archivo (--append-system-prompt-file, verificado en 2.1.311). Medido: inline pasa con 31 000 caracteres y
 # falla con 32 500 (WinError 206), de ahí INLINE_LIMIT_CHARS para quien llame a build_command sin archivo.
-MAX_AGENTS_MD_CHARS = 12_000
+# 20 000 (antes 12 000): el AGENTS.md del kit de prototipos (Kit 0.6.0) mide 12 911 y sigue creciendo;
+# cabe holgado en CONTEXT_BUDGET_CHARS, donde la memoria es lo que se recorta.
+MAX_AGENTS_MD_CHARS = 20_000
 CONTEXT_BUDGET_CHARS = 40_000
 INLINE_LIMIT_CHARS = 28_000
 TRUNCATION_NOTICE = "\n(memoria truncada por presupuesto de contexto)\n"

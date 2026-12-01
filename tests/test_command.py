@@ -114,6 +114,11 @@ class InjectionTests(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 build_command(make(cwd=Path(d)), "claude")
 
+    def test_kit_sized_agents_md_is_injected_whole(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "AGENTS.md").write_text("x" * 12_911, encoding="utf-8")   # Kit 0.6.0 del prototipo
+            self.assertIn("--append-system-prompt", " ".join(build_command(make(cwd=Path(d)), "claude")))
+
     def test_context_reduction_flags_off_by_default(self):
         a = build_command(make(), "claude")
         self.assertNotIn("--disable-slash-commands", a)
