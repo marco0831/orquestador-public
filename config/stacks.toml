@@ -9,6 +9,14 @@ build = "npm run build"
 unit = "npm test -- --watch=false"
 test_report = "npm-count"
 
+[stacks.angular-pnpm]                                # proto.1: sin pnpm en el PATH se usa `corepack pnpm`
+implementer = "frontend_implementer"
+unit_tester = "unit_tester"
+build = "pnpm build"
+unit = "pnpm test"                                   # el script del repo ya lleva --watch=false
+test_report = "npm-count"
+prepare = "pnpm contracts"                           # genera `generated/` (fuera de Git) antes de build/test, una vez por worktree
+
 [stacks.spring-gradle]
 implementer = "backend_implementer"
 unit_tester = "backend_unit_tester"

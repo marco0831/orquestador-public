@@ -13,28 +13,25 @@ with open(REPOS_TOML, "rb") as _f:
 
 
 class ReposConfigTests(unittest.TestCase):
-    def test_three_frontends_and_twelve_read_only_backends_load_with_existing_paths(self):
+    def test_prototype_frontend_and_twelve_backends_load_with_existing_paths(self):
+        # proto.1: el clon del prototipo opera prototype_involve (front) y los 12 repos de involve ms/Backend (fullstack)
         cfg = load_repos(REPOS_TOML)
-        self.assertEqual([r.short for r in cfg.repos if r.kind == "frontend"], ["candidato", "metria", "staffpanel"])
+        self.assertEqual([r.short for r in cfg.repos if r.kind == "frontend"], ["prototipo"])
         self.assertEqual(len([r for r in cfg.repos if r.kind == "backend"]), 12)
         for r in cfg.repos:
             self.assertTrue(r.path.is_dir())
-            self.assertEqual(r.base_branch, "dev")                      # decisión 1 de la Etapa 12: dev también en process y start
+        branches = {r.short: r.base_branch for r in cfg.repos}
+        self.assertEqual((branches["be-process"], branches["be-start"], branches["be-iam"]), ("main", "main", "dev"))
 
-    def test_metria_forbids_gitlab(self):
+    def test_backend_metria_forbids_gitlab(self):
         cfg = load_repos(REPOS_TOML)
-        metria = next(r for r in cfg.repos if r.short == "metria")
+        metria = next(r for r in cfg.repos if r.short == "be-metria")
         self.assertEqual(metria.forbidden_remotes, ["gitlab"])
 
-    def test_every_repo_admits_analysis_experiment_and_verify_full_only_in_staffpanel_and_only_metria_has_e2e(self):
+    def test_prototype_admits_analysis_and_experiment_without_e2e(self):
         cfg = load_repos(REPOS_TOML)
-        cfg = cfg.model_copy(update={"repos": [r for r in cfg.repos if r.kind == "frontend"]})
-        for r in cfg.repos:
-            expected = ["analysis", "experiment", "verify", "full"]       # ADR 0037: full en los tres repos
-            self.assertEqual(r.modes, expected, r.short)
-        # metria es e2e = true desde 2026-11-17 (Playwright en origin/dev de43f9e y `npm run test:e2e` verificado en un worktree en 8.2b).
-        # candidato y staffpanel no tienen E2E: un needs_e2e allí hace que `verify` no se apruebe («e2e requerido pero no disponible»).
-        self.assertEqual({r.short: r.e2e for r in cfg.repos}, {"candidato": False, "metria": True, "staffpanel": False})
+        for r in (r for r in cfg.repos if r.kind == "frontend"):
+            self.assertEqual((r.modes, r.e2e), (["analysis", "experiment"], False), r.short)
 
     def test_modes_and_e2e_defaults_and_validation(self):
         d = copy.deepcopy(BASE)
@@ -63,7 +60,7 @@ class ReposConfigTests(unittest.TestCase):
 
     def test_microfronts_root_rejected(self):
         d = copy.deepcopy(BASE)
-        d["repos"][0]["path"] = d["workspace"]["forbidden_git_roots"][0]
+        d["workspace"]["forbidden_git_roots"] = [d["repos"][0]["path"]]      # este clon no declara raíces prohibidas
         with self.assertRaises(ConfigError):
             validate_repos(d)
 
@@ -86,29 +83,30 @@ if __name__ == "__main__":
 
 
 class BackendReposTests(unittest.TestCase):
-    """Etapa 12 F1 (diseño aprobado 2026-11-28): kind/access/stack y repos de backend de SOLO LECTURA."""
+    """Etapa 12 F1: kind/access/stack. En este clon (proto.1) los backends son de escritura: el prototipo es fullstack."""
 
-    def test_backends_are_read_only_spring_gradle_without_full_and_forbid_gitlab(self):
+    def test_backends_are_writable_spring_gradle_without_full_and_forbid_gitlab(self):
         for r in (r for r in load_repos(REPOS_TOML).repos if r.kind == "backend"):
-            self.assertEqual((r.access, r.stack, r.e2e, r.forbidden_remotes), ("read", "spring-gradle", False, ["gitlab"]), r.short)
+            self.assertEqual((r.access, r.stack, r.e2e, r.forbidden_remotes), ("write", "spring-gradle", False, ["gitlab"]), r.short)
             self.assertNotIn("full", r.modes, r.short)
 
-    def test_frontends_keep_the_defaults(self):
+    def test_prototype_frontend_uses_angular_pnpm(self):
         for r in (r for r in load_repos(REPOS_TOML).repos if r.kind == "frontend"):
-            self.assertEqual((r.access, r.stack), ("write", "angular-npm"), r.short)
+            self.assertEqual((r.access, r.stack), ("write", "angular-pnpm"), r.short)
 
     def test_a_read_only_repo_admits_only_analysis(self):
         from orquestador.config.repos import check_task_mode
         be = next(r for r in load_repos(REPOS_TOML).repos if r.short == "be-candidate")
+        be = be.model_copy(update={"access": "read", "modes": ["analysis", "experiment", "verify"]})
         self.assertIsNone(check_task_mode(be, "analysis"))
         for mode in ("experiment", "verify"):
             self.assertIn("SOLO LECTURA", check_task_mode(be, mode))
         self.assertIn("no admite", check_task_mode(be, "full"))
 
     def test_invalid_kind_access_stack_combinations_are_rejected(self):
-        fe = next(i for i, r in enumerate(BASE["repos"]) if r["short"] == "candidato")
+        fe = next(i for i, r in enumerate(BASE["repos"]) if r["short"] == "prototipo")
         for bad in ({"kind": "infra"}, {"access": "admin"}, {"stack": "rails"}, {"kind": "backend"},
-                    {"kind": "backend", "stack": "spring-gradle", "access": "read"}):      # el último: read con full
+                    {"kind": "backend", "stack": "spring-gradle", "access": "read", "modes": ["analysis", "full"]}):      # el último: read con full
             d = copy.deepcopy(BASE)
             d["repos"][fe].update(bad)
             with self.assertRaises(ConfigError, msg=str(bad)):
@@ -126,7 +124,7 @@ class StacksConfigTests(unittest.TestCase):
     def test_real_stacks_load_and_backend_requires_docker_and_core_starter(self):
         from orquestador.config.stacks import load_stacks
         s = load_stacks(REPOS_TOML.parent / "stacks.toml").stacks
-        self.assertEqual(set(s), {"angular-npm", "spring-gradle"})
+        self.assertEqual(set(s), {"angular-npm", "angular-pnpm", "spring-gradle"})
         self.assertEqual((s["angular-npm"].implementer, s["spring-gradle"].implementer), ("frontend_implementer", "backend_implementer"))
         self.assertTrue(s["spring-gradle"].requires_docker)
         self.assertIn("com/involve/core-starter", s["spring-gradle"].requires_maven_local)

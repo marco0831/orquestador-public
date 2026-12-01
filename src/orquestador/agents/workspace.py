@@ -12,6 +12,7 @@ import sqlite3
 import threading
 from pathlib import Path
 
+from ..config.repos import NODE_STACKS
 from ..db import tasks as T
 from ..errors import OrchestratorError
 from ..git.repo_manager import RepoManager, Worktree
@@ -52,8 +53,8 @@ class WorkspaceService:
         return {"path": str(wt.path), "branch": wt.branch}
 
     def _uses_npm(self, repo_short: str) -> bool:
-        """Etapa 12: la junction de node_modules es solo de los repos npm; un repo Gradle no tiene package-lock.json."""
-        return getattr(self.rm.repo(repo_short), "stack", "angular-npm") == "angular-npm"
+        """Etapa 12: la junction de node_modules es de los repos Node (npm o pnpm); un repo Gradle no tiene lockfile de Node."""
+        return getattr(self.rm.repo(repo_short), "stack", "angular-npm") in NODE_STACKS
 
     def _create(self, repo_short: str, task_id: str) -> Worktree:
         """Solo Git (fetch + worktree): no toca SQLite, así que puede correr en un hilo."""

@@ -1,6 +1,6 @@
-# Límites de los agentes REALES. El tope por TAREA es opcional (tasks create --max-usd; por defecto, scheduler.toml); aquí van los de CADA run.
-# `max_budget_usd` es --max-budget-usd de Claude Code: corta DESPUÉS del turno que lo excede (S2), por eso el control real
-# del gasto es el SpendGuard del orquestador (se verifica antes de lanzar). Este archivo está bajo integridad de Git.
+# Límites de los agentes REALES: tiempo máximo de CADA run. El tope por TAREA es opcional (tasks create --max-usd; por defecto, scheduler.toml).
+# Sin tope de gasto por run (`max_budget_usd` opcional; si se declara, va como --max-budget-usd de Claude Code, que corta DESPUÉS
+# del turno que lo excede, S2). El control real del gasto es el SpendGuard del orquestador. Este archivo está bajo integridad de Git.
 
 [policy]
 contract_retries = 1          # reintentos si la salida no cumple el contrato (se cobra cada run)
@@ -12,40 +12,30 @@ review_max_hits = 10          # apariciones mostradas por símbolo (2 líneas de
 
 [agents.explorador]             # ADR 0038
 timeout_s = 600
-max_budget_usd = 0.40
 
 [agents.analista]               # ADR 0038: opus sin herramientas (S11c: 0.22 USD con un dossier de 40k)
 timeout_s = 900
-max_budget_usd = 1.00
 
 [agents.ux_validator]
 timeout_s = 600
-max_budget_usd = 0.40
 
 [agents.frontend_implementer]
 timeout_s = 1200
-max_budget_usd = 1.00
 
 [agents.code_reviewer]
 timeout_s = 900
-max_budget_usd = 1.00
 
 [agents.unit_tester]            # modo verify (Etapa 8); aún fuera de REAL_AGENTS
 timeout_s = 900
-max_budget_usd = 0.60
 
 [agents.e2e_tester]             # modo verify (Etapa 8.2b)
 timeout_s = 1200
-max_budget_usd = 1.00
 
 [agents.backend_implementer]    # Etapa 12 F3d: implementa en src/main de un servicio Spring
 timeout_s = 1200
-max_budget_usd = 1.00
 
 [agents.backend_unit_tester]    # Etapa 12 F3d: pruebas en src/test; `./gradlew test` tarda ~15-40 s (S12c)
 timeout_s = 1200
-max_budget_usd = 0.60
 
 [agents.devops]                 # Etapa 12 F4: Dockerfile/compose/workflows; sin Bash (la validación la corre el orquestador)
 timeout_s = 900
-max_budget_usd = 0.60

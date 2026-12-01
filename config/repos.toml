@@ -7,9 +7,8 @@ worktrees_root = "_wt"
 forbidden_git_roots = []
 
 # base_branch = rama de integración. No se valida contra el HEAD actual en ninguna etapa.
-# Prototipo con el kit (2026-11-30). Pendiente: proto.1 (stack pnpm; con angular-npm el worktree falla al enlazar
-# node_modules porque no hay package-lock.json), proto.3 (rama base: solo existe feat/integrar-genesis) y proto.4.
-# Ver docs/propuesta-prototipos-kit.md.
+# Prototipo con el kit (2026-11-30). Stack angular-pnpm desde proto.1. Pendiente: proto.3 (rama base: solo existe
+# feat/integrar-genesis) y proto.4. Ver docs/propuesta-prototipos-kit.md.
 [[repos]]
 name = "PROTOTIPO INVOLVE"
 short = "prototipo"
@@ -20,3 +19,171 @@ forbidden_remotes = []
 modes = ["analysis", "experiment"]
 e2e = false
 slug = "DobleCinco/prototype_involve"
+stack = "angular-pnpm"
+
+# ---- Backend (registrado 2026-12-01): con escritura (proyecto fullstack con el prototipo). base_branch = rama actual de cada checkout
+# (process y start en main; el resto en dev). [V] 2026-12-01: el origin de catalog, document, gateway y start apunta a GitLab;
+# esos van sin slug (el patrón owner/repo no admite subgrupos). `gitlab` sigue prohibido como remote.
+[[repos]]
+name = "BACKEND BILLING"
+short = "be-billing"
+path = 'involve/involve ms/Backend/involve-billing-sb-back'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+slug = "DobleCinco/involve-billing-sb-back"
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND CANDIDATE"
+short = "be-candidate"
+path = 'involve/involve ms/Backend/involve-candidate-sb-back'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+slug = "DobleCinco/involve-candidate-sb-back"
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND CATALOG"
+short = "be-catalog"
+path = 'involve/involve ms/Backend/involve-catalog-sb-back'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND CORE STARTER"
+short = "be-core-starter"
+path = 'involve/involve ms/Backend/involve-sb-core-starter'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+slug = "DobleCinco/involve-sb-core-starter"
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND DOCUMENT"
+short = "be-document"
+path = 'involve/involve ms/Backend/involve-document-sb-back'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND GATEWAY"
+short = "be-gateway"
+path = 'involve/involve ms/Backend/involve-gateway-sb-back'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND IAM"
+short = "be-iam"
+path = 'involve/involve ms/Backend/involve-iam-sb-back'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+slug = "DobleCinco/involve-iam-sb-back"
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND METRIA"
+short = "be-metria"
+path = 'involve/involve ms/Backend/involve-metria-sb-back'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+slug = "DobleCinco/involve-metria-sb-back"
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND NOTIFICATION"
+short = "be-notification"
+path = 'involve/involve ms/Backend/involve-notification-sb-back'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+slug = "DobleCinco/involve-notification-sb-back"
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND PROCESS"
+short = "be-process"
+path = 'involve/involve ms/Backend/involve-process-sb-back'
+base_branch = "main"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+slug = "DobleCinco/involve-process-sb-back"
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND START"
+short = "be-start"
+path = 'involve/involve ms/Backend/involve-start-sb-back'
+base_branch = "main"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+kind = "backend"
+access = "write"
+stack = "spring-gradle"
+
+[[repos]]
+name = "BACKEND VACANCY"
+short = "be-vacancy"
+path = 'involve/involve ms/Backend/involve-vacancy-sb-back'
+base_branch = "dev"
+remote = "origin"
+forbidden_remotes = ["gitlab"]
+modes = ["analysis", "experiment"]
+e2e = false
+slug = "DobleCinco/involve-vacancy-sb-back"
+kind = "backend"
+access = "write"
+stack = "spring-gradle"

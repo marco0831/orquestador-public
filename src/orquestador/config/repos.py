@@ -22,8 +22,9 @@ TASK_MODES = ("analysis", "experiment", "verify", "full")
 DEFAULT_MODES = ("analysis", "experiment", "verify")
 REPO_KINDS = ("frontend", "backend")
 REPO_ACCESS = ("write", "read")
-KNOWN_STACKS = ("angular-npm", "spring-gradle")      # presets de config/stacks.toml (Etapa 12)
-KIND_STACKS = {"frontend": {"angular-npm"}, "backend": {"spring-gradle"}}
+KNOWN_STACKS = ("angular-npm", "angular-pnpm", "spring-gradle")   # presets de config/stacks.toml (Etapa 12; pnpm: proto.1)
+NODE_STACKS = frozenset({"angular-npm", "angular-pnpm"})          # node_modules enlazado desde el checkout principal
+KIND_STACKS = {"frontend": {"angular-npm", "angular-pnpm"}, "backend": {"spring-gradle"}}
 READ_ONLY_MODES = ("analysis",)                       # repo `access = "read"`: sin escritura hasta `--allow-write` (Etapa 12 F3)
 
 

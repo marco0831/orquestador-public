@@ -13,7 +13,8 @@ from pathlib import Path
 from ..config.repos import RepoConfig, ReposConfig
 from ..errors import OrchestratorError
 from ..memory.safety import verify_memory_not_tracked
-from .deps_check import check_installed_tree
+from ..config.repos import NODE_STACKS
+from .deps_check import node_deps
 from .guard import SAFE_NAME, TREE_INDEX_PREFIX, GitGuard, GitPolicy, PUSH_BRANCH, PUSH_REF, is_orq_branch
 
 PROTECTED_EXCLUDE = ".orchestrator/"
@@ -208,31 +209,34 @@ class RepoManager:
         start = f"{repo.remote}/{repo.base_branch}"
         if self.guard.run(["rev-parse", "--verify", "--quiet", start], repo.path).returncode != 0:
             return f"no existe {start} (haz fetch)"
-        if getattr(repo, "stack", "angular-npm") != "angular-npm":   # Etapa 12: un repo Gradle no tiene package.json ni node_modules
+        stack = getattr(repo, "stack", "angular-npm")
+        if stack not in NODE_STACKS:          # Etapa 12: un repo Gradle no tiene package.json ni node_modules
             return None
-        out =self.guard.out(["diff", "--name-only", start, "--", "package.json", "package-lock.json"], repo.path)
+        lockfile, check = node_deps(stack)    # proto.1: package-lock.json (npm) o pnpm-lock.yaml (pnpm)
+        out =self.guard.out(["diff", "--name-only", start, "--", "package.json", lockfile], repo.path)
         if out.strip():
             files = ", ".join(x for x in out.split() if x)
             return f"{files} del checkout principal difiere de {start}: resuelve los cambios locales del repo"
-        rep = check_installed_tree(repo.path / "node_modules", repo.path / "package-lock.json")
+        rep = check(repo.path / "node_modules", repo.path / lockfile)
         if not rep.ok:
-            return f"node_modules no corresponde al lockfile: {rep.summary()}"
+            return f"node_modules no corresponde a {lockfile}: {rep.summary()}"
         return None
 
     # ---- node_modules por junction -------------------------------------------------------
     def link_node_modules(self, wt: Worktree) -> Path:
-        """Junction wt\\node_modules -> checkout principal. Exige package-lock.json idéntico."""
+        """Junction wt\\node_modules -> checkout principal. Exige el lockfile del stack (package-lock.json o pnpm-lock.yaml) idéntico."""
         repo = self.repo(wt.repo_short)
-        a, b = wt.path / "package-lock.json", repo.path / "package-lock.json"
+        lockfile, check = node_deps(getattr(repo, "stack", "angular-npm"))
+        a, b = wt.path / lockfile, repo.path / lockfile
         if not a.is_file() or not b.is_file() or sha256_file(a) != sha256_file(b):
             raise LockfileMismatch(
-                f"package-lock.json de {wt.path.name} difiere del checkout principal: instalar "
+                f"{lockfile} de {wt.path.name} difiere del checkout principal: instalar "
                 "dependencias requiere confirmación humana")
         target, link = repo.path / "node_modules", wt.path / "node_modules"
         if not target.is_dir() or is_dir_link(target):
             raise OrchestratorError(f"node_modules del checkout principal no disponible: {target}")
         # Que el lockfile coincida NO garantiza que node_modules coincida: se verifica el árbol instalado (criterio 12).
-        rep = check_installed_tree(target, b)
+        rep = check(target, b)
         if not rep.ok:
             raise NodeModulesMismatch(f"node_modules de {repo.short} no corresponde a su lockfile: {rep.summary()}. "
                                       "Instalar dependencias requiere confirmación humana")

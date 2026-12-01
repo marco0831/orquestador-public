@@ -20,6 +20,7 @@ class Stack(BaseModel):
     test_report: str = Field(pattern=r"^(npm-count|junit-xml)$")
     junit_dir: str = ""                   # solo junit-xml: carpeta de los XML relativa al worktree
     requires_docker: bool = False         # verify exige `docker info` respondiendo (decisión 3)
+    prepare: str = ""                     # proto.1: comando previo a build/unit, una vez por worktree (p. ej. `pnpm contracts`)
     env: dict[str, str] = {}              # F6: variables NO secretas para build/unit (p. ej. AWS_REGION ficticia para LocalStack)
     requires_maven_local: list[str] = []  # rutas bajo ~/.m2/repository que deben existir antes de compilar (core-starter)
 

@@ -78,7 +78,11 @@ class ProfileIsExactTests(unittest.IsolatedAsyncioTestCase):
                     for flag in FORBIDDEN_FLAGS:
                         self.assertNotIn(flag, argv)
                     self.assertEqual(K.argv_value(argv, "--json-schema"), json.dumps(schema_for(CONTRACTS[agent]), ensure_ascii=False))
-                    self.assertEqual(K.argv_value(argv, "--max-budget-usd"), f"{r.limits.agents[agent].max_budget_usd:.4f}")
+                    budget = r.limits.agents[agent].max_budget_usd             # sin tope por run: no se pasa el flag
+                    if budget is None:
+                        self.assertNotIn("--max-budget-usd", argv)
+                    else:
+                        self.assertEqual(K.argv_value(argv, "--max-budget-usd"), f"{budget:.4f}")
                     self.assertEqual(Path(d["cwd"]).resolve(), wt.path.resolve())        # el agente trabaja en el worktree
                     # semántica del perfil
                     from orquestador.graph.agents import NODE_AGENTS

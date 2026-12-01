@@ -82,12 +82,20 @@ def e2e_change_problems(changes: dict | None, report: dict | None) -> tuple[list
     return why, warn
 
 
+def _unit_label(s: TaskState) -> str:
+    """Comando de pruebas tal como lo ejecutó el orquestador (stack del repo: gradle o pnpm); si no consta, el texto npm de siempre."""
+    for run in (s.unit_baseline, s.unit_run):
+        cmd = (run or {}).get("command") or ""
+        if ((run or {}).get("report") or {}).get("junit") or cmd.startswith("pnpm"):
+            return f"`{cmd}`"
+    return "`npm test`"
+
+
 def tests_summary(s: TaskState) -> str:
     """Texto para el reviewer del modo verify: lo que EJECUTÓ el orquestador (baseline, `npm test`, E2E), tal cual, sin lo que digan los agentes."""
     c = unit_counts(s.unit_baseline, s.unit_run)
     unit = s.results.get("unit")
-    base_rep = (s.unit_baseline or {}).get("report") or {}
-    label = f"`{(s.unit_baseline or {}).get('command')}`" if base_rep.get("junit") else "`npm test`"
+    label = _unit_label(s)
     lines = [f"- pruebas unitarias preexistentes ({label} en origin/dev): {c['before'] if c['before'] is not None else 'no se pudo leer el conteo'}"]
     if s.unit_run:
         omitted = skipped_of(s.unit_run)
@@ -97,7 +105,7 @@ def tests_summary(s: TaskState) -> str:
                      f"{c['now'] if c['now'] is not None else 'no se pudo leer el conteo'}; agregadas por la tarea: "
                      f"{c['added'] if c['added'] is not None else 'n/d'}; estado: {unit.status if unit else 'n/d'}")
     else:
-        lines.append("- `npm test`: el orquestador no lo ha ejecutado todavía")
+        lines.append(f"- {label}: el orquestador no lo ha ejecutado todavía")
     e2e = s.results.get("e2e")
     if s.e2e_run:
         rep = s.e2e_run.get("report") or {}
@@ -156,10 +164,10 @@ def decide_verify(s: TaskState, *, require_evidence: bool) -> list[str]:
     if unit is None or unit.status != "ok":
         why.append(f"unit no aprobado (estado: {unit.status if unit else 'no ejecutado'}): solo un unit ejecutado y en verde cuenta")
     if require_evidence and not (s.unit_baseline and s.unit_baseline.get("ok") and s.unit_baseline.get("exit_code") == 0):
-        why.append("sin el `npm test` de base del orquestador sobre origin/dev (exit 0): no se sabe qué pruebas eran preexistentes")
+        why.append(f"sin el {_unit_label(s)} de base del orquestador sobre origin/dev (exit 0): no se sabe qué pruebas eran preexistentes")
     if require_evidence and not (s.unit_run and s.unit_run.get("ok") and s.unit_run.get("exit_code") == 0
                                  and not s.unit_run.get("timed_out")):
-        why.append("sin la ejecución de `npm test` del orquestador (exit 0): no hay evidencia del unit")
+        why.append(f"sin la ejecución de {_unit_label(s)} del orquestador (exit 0): no hay evidencia del unit")
     e2e = s.results.get("e2e")
     if s.e2e_applicable and not s.e2e_available:
         why.append("e2e requerido pero no disponible: el análisis marcó needs_e2e y este repo no tiene pruebas E2E (e2e = false en repos.toml)")

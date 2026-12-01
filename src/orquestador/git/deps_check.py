@@ -72,3 +72,40 @@ def check_installed_tree(node_modules: Path, lock_path: Path) -> DepsReport:
         reasons.append(f"{len(missing)} paquetes del lock sin instalar (p. ej. {missing[0]})")
     return DepsReport(not reasons, reasons, locked=len(lock) - ("" in lock), installed=len(hidden),
                       optional_missing=optional_missing)
+
+
+def _last_yaml_doc(text: str) -> str:
+    """Último documento YAML de un lockfile de pnpm, con saltos de línea normalizados a LF. pnpm puede escribir varios documentos en
+    `pnpm-lock.yaml` (el primero, `packageManagerDependencies`); `node_modules/.pnpm/lock.yaml` solo guarda el de las dependencias."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.split("\n")
+    starts = [i for i, ln in enumerate(lines) if ln.rstrip() == "---"]
+    if starts:
+        lines = lines[starts[-1] + 1:]
+    return "\n".join(lines).strip("\n")
+
+
+def check_pnpm_tree(node_modules: Path, lock_path: Path) -> DepsReport:
+    """proto.1: ¿el árbol instalado por pnpm corresponde a `pnpm-lock.yaml`? La evidencia es `node_modules/.pnpm/lock.yaml`, que pnpm
+    escribe al instalar; se compara su último documento YAML (LF) con el de `pnpm-lock.yaml`. Falla cerrada: sin evidencia o con cualquier
+    diferencia, no se aprueba."""
+    hidden_path = Path(node_modules) / ".pnpm" / "lock.yaml"
+    if not hidden_path.is_file():
+        return DepsReport(False, [f"falta {hidden_path}: no hay evidencia de lo instalado"])
+    try:
+        lock = _last_yaml_doc(Path(lock_path).read_text(encoding="utf-8"))
+        hidden = _last_yaml_doc(hidden_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return DepsReport(False, [f"no se pudo leer el lockfile de pnpm: {e}"])
+    if not lock or not hidden:
+        return DepsReport(False, ["lockfile de pnpm vacío: no hay evidencia de lo instalado"])
+    if lock != hidden:
+        return DepsReport(False, ["node_modules/.pnpm/lock.yaml difiere de pnpm-lock.yaml (instalación desactualizada)"])
+    return DepsReport(True)
+
+
+def node_deps(stack: str) -> tuple[str, "callable"]:
+    """(lockfile, comprobador del árbol instalado) según el stack del repo. npm por defecto."""
+    if stack == "angular-pnpm":
+        return "pnpm-lock.yaml", check_pnpm_tree
+    return "package-lock.json", check_installed_tree

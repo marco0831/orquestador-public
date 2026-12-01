@@ -12,7 +12,7 @@ from ..errors import ConfigError
 class AgentLimit(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     timeout_s: float = Field(gt=0, le=3600)
-    max_budget_usd: float = Field(gt=0, le=2.0)
+    max_budget_usd: float | None = Field(default=None, gt=0)   # sin tope por run: el gasto lo controla el SpendGuard
 
 
 class LimitsPolicy(BaseModel):

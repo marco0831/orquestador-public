@@ -101,6 +101,11 @@ def _gradle(stack) -> bool:
     return stack is not None and getattr(stack, "test_report", "") == "junit-xml"
 
 
+def _cmd(stack, field: str, default: str) -> str:
+    """Comando del stack del repo (proto.1); sin stack, el texto npm de siempre."""
+    return getattr(stack, field, "") or default if stack is not None else default
+
+
 def implementer_prompt(requirement: str, plan: str, plan_files: list[str], feedback: str = "", stack=None) -> str:
     files = "\n".join(f"- {f}" for f in files_of(plan_files, IMPLEMENTER)) or "- (ninguno)"
     fb = (f"\n## Observaciones de la vuelta anterior (atiéndelas todas sin ampliar el alcance)\n{quote(feedback)}\n"
@@ -109,7 +114,7 @@ def implementer_prompt(requirement: str, plan: str, plan_files: list[str], feedb
             "Implementa el plan con el cambio mínimo en `src/main/**`, compila con `./gradlew --no-daemon compileJava` y responde con el "
             "JSON del esquema." if _gradle(stack) else
             "Las pruebas (`*.spec.ts` y todo `e2e/`) las escriben otros agentes después: NO las toques, aunque el plan las mencione. "
-            "Implementa el plan con el cambio mínimo, ejecuta `npm run build` y responde con el JSON del esquema.")
+            f"Implementa el plan con el cambio mínimo, ejecuta `{_cmd(stack, 'build', 'npm run build')}` y responde con el JSON del esquema.")
     return (f"{requirement_block(requirement)}\n## Plan APROBADO por una persona\n{quote(plan)}\n\n"
             f"## Los ÚNICOS archivos que puedes modificar o crear\n{files}\n{fb}\n{tail}")
 
@@ -147,7 +152,8 @@ def unit_tester_prompt(requirement: str, plan: str, plan_files: list[str], diff_
     tail = ("Escribe o ajusta SOLO archivos bajo `src/test/**` que cubran el cambio, ejecuta `./gradlew --no-daemon test` y responde "
             "con el JSON del esquema. El resultado lo decide el orquestador reejecutando ese comando y leyendo los XML JUnit; tu informe "
             "no cuenta." if _gradle(stack) else
-            "Escribe o ajusta SOLO archivos `*.spec.ts` que cubran el cambio, ejecuta `npm test -- --watch=false` y responde con el JSON "
+            f"Escribe o ajusta SOLO archivos `*.spec.ts` que cubran el cambio, ejecuta `{_cmd(stack, 'unit', 'npm test -- --watch=false')}` "
+            "y responde con el JSON "
             "del esquema. El resultado de las pruebas lo decide el orquestador reejecutando ese comando; tu informe no cuenta.")
     return (f"{requirement_block(requirement)}\n## Plan aprobado\n{quote(plan)}\n\n## Archivos del plan (ya implementados y revisados)\n{files}\n\n"
             f"## Specs que el plan te asigna\n{mine}\n\n"

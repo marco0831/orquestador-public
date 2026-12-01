@@ -397,14 +397,19 @@ def _build_real_runtime(conn, boot, rm, max_usd: float | None, spend_since: str 
     timeout = boot.limits.policy.build_timeout_s
     stacks = _repo_stacks(boot.repos)                       # Etapa 12 F3b: comandos y agentes según el stack del repo
     repo_of = lambda tid: conn.execute("SELECT repo_short FROM tasks WHERE id=?", (tid,)).fetchone()[0]   # noqa: E731
-    gradle = {short: st for short, st in stacks.items() if st.test_report == "junit-xml"}
-    build_cmds = {short: (st.build, "") for short, st in gradle.items()}
-    unit_cmds = {short: (st.unit, st.junit_dir) for short, st in gradle.items()}
-    stack_env = {short: dict(st.env) for short, st in gradle.items()}
+    # proto.1: cada repo usa los comandos de SU stack; los angular-npm quedan fuera del mapa y siguen con `npm <npm_args>` como hasta ahora.
+    stack_of = {r.short: r.stack for r in boot.repos.repos}
+    own = {short: st for short, st in stacks.items() if stack_of.get(short) != "angular-npm"}
+    build_cmds = {short: (st.build, "") for short, st in own.items()}
+    unit_cmds = {short: (st.unit, st.junit_dir) for short, st in own.items()}
+    stack_env = {short: dict(st.env) for short, st in own.items()}
+    prepare_cmds = {short: st.prepare for short, st in own.items() if st.prepare}
     return AgentRuntime(executor, WorkspaceService(rm, conn),
-                        BuildRunner(paths.logs_dir(), timeout, per_repo=build_cmds, repo_of=repo_of, env_per_repo=stack_env),
+                        BuildRunner(paths.logs_dir(), timeout, per_repo=build_cmds, repo_of=repo_of, env_per_repo=stack_env,
+                                    prepare_per_repo=prepare_cmds),
                         rm.guard, conn, list(boot.permissions.cfg.policy.protected_write_paths), boot.limits,
-                        unit=UnitRunner(paths.logs_dir(), timeout, per_repo=unit_cmds, repo_of=repo_of, env_per_repo=stack_env),
+                        unit=UnitRunner(paths.logs_dir(), timeout, per_repo=unit_cmds, repo_of=repo_of, env_per_repo=stack_env,
+                                        prepare_per_repo=prepare_cmds),
                         e2e=E2eRunner(paths.logs_dir(), timeout),
                         ports=PortAllocator(boot.scheduler.ports.base, boot.scheduler.ports.count),
                         ux_apply=boot.scheduler.gates.ux_apply,
