@@ -178,3 +178,10 @@ title = "Poder cancelar una tarea que ya no se va a seguir"
 detail = "Pedido por el usuario el 2026-12-02: T-20261201-hito5b quedó en waiting_gate tras aprobar HUMAN-INTERVENTION (aprobar = reintentar) y ya no se puede rechazar porque no hay gate pendiente. El trabajo se terminó a mano en la rama feat/hito5-reglas, pero la tarea conserva los bloqueos de 19 archivos y no hay comando para cancelarla. Propuesta: `orq tasks cancel <id>` (con confirmación de hash o del id) que pase la tarea a un estado terminal, libere sus bloqueos de archivos y conserve la rama y la evidencia. Revisar si requiere ADR (estados de tarea y gates)."
 status = "pendiente"
 lane = "persona"
+
+[[items]]
+id = "proto.9"
+title = "El revisor no debe exigir pruebas en modo experiment"
+detail = "Visto el 2026-12-02 en T-20261201-hito5b y T-20261202-hito6: en el prototipo (modos analysis y experiment) nadie corre pnpm test ni capturas, pero el code_reviewer pide su resultado como hallazgo major y rechaza 4 veces hasta HUMAN-INTERVENTION, aunque el código esté bien. Además el implementer recibe Bash denegado. Opciones: (a) en experiment, el reviewer marca la verificación como pendiente de persona en vez de request_changes; (b) habilitar verify en el prototipo (build y unit con pnpm, capturas con pnpm captura) para que la evidencia exista. Decide persona; (b) probablemente requiere ADR."
+status = "pendiente"
+lane = "persona"
