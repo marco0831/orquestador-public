@@ -182,6 +182,6 @@ lane = "persona"
 [[items]]
 id = "proto.9"
 title = "El revisor no debe exigir pruebas en modo experiment"
-detail = "Visto el 2026-12-02 en T-20261201-hito5b y T-20261202-hito6: en el prototipo (modos analysis y experiment) nadie corre pnpm test ni capturas, pero el code_reviewer pide su resultado como hallazgo major y rechaza 4 veces hasta HUMAN-INTERVENTION, aunque el código esté bien. Además el implementer recibe Bash denegado. Opciones: (a) en experiment, el reviewer marca la verificación como pendiente de persona en vez de request_changes; (b) habilitar verify en el prototipo (build y unit con pnpm, capturas con pnpm captura) para que la evidencia exista. Decide persona; (b) probablemente requiere ADR."
-status = "pendiente"
+detail = "Visto el 2026-12-02 en T-20261201-hito5b y T-20261202-hito6: en el prototipo (modos analysis y experiment) nadie corre pnpm test ni capturas, pero el code_reviewer pide su resultado como hallazgo major y rechaza 4 veces hasta HUMAN-INTERVENTION, aunque el código esté bien. Además el implementer recibe Bash denegado. Opciones: (a) en experiment, el reviewer marca la verificación como pendiente de persona en vez de request_changes; (b) habilitar verify en el prototipo (build y unit con pnpm, capturas con pnpm captura) para que la evidencia exista. Decide persona; (b) probablemente requiere ADR. Hecho 2026-12-02: opción (a), UNTESTED_MODE_NOTE en reviewer_prompt (agents/prompts.py) cuando no hay tests_summary; (b) sigue abierta."
+status = "hecho"
 lane = "persona"

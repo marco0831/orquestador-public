@@ -6,7 +6,7 @@ from pathlib import Path
 from orquestador.errors import ConfigError
 from orquestador.memory.retrieval import DEFAULT_BUDGET_CHARS, INTRO, select
 from orquestador.memory.store import MemoryStore
-from orquestador.runner.command import (CONTEXT_BUDGET_CHARS, INLINE_LIMIT_CHARS, TRUNCATION_NOTICE,
+from orquestador.runner.command import (CONTEXT_BUDGET_CHARS, INLINE_LIMIT_CHARS, MAX_AGENTS_MD_CHARS, TRUNCATION_NOTICE,
                                         build_command, compose_append_prompt)
 from orquestador.runner.spec import LaunchSpec
 
@@ -124,7 +124,7 @@ class ContextAssemblyTests(unittest.TestCase):
             compose_append_prompt(self.spec(append_system_prompt="R" * (CONTEXT_BUDGET_CHARS + 1)))
 
     def test_agents_md_over_cap_is_an_error(self):
-        (self.cwd / "AGENTS.md").write_text("a" * 12_001, encoding="utf-8")
+        (self.cwd / "AGENTS.md").write_text("a" * (MAX_AGENTS_MD_CHARS + 1), encoding="utf-8")
         with self.assertRaises(ConfigError):
             compose_append_prompt(self.spec())
 

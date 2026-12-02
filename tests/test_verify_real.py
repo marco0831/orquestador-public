@@ -86,6 +86,15 @@ class VerifyRealFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("Pruebas ejecutadas por el orquestador", reviewer_prompt("req", "plan", "diff", False, "build"))
         self.assertIn("Pruebas ejecutadas por el orquestador", reviewer_prompt("req", "plan", "diff", False, "build", "- x"))
 
+    async def test_proto9_the_experiment_reviewer_is_told_not_to_demand_tests_but_verify_is_not(self):
+        from orquestador.agents.prompts import UNTESTED_MODE_NOTE, reviewer_prompt
+        experiment = reviewer_prompt("req", "plan", "diff", False, "build")
+        self.assertIn(UNTESTED_MODE_NOTE, experiment)
+        self.assertIn("verificación pendiente de persona", experiment)
+        # The note goes before the diff, next to the build result it complements.
+        self.assertLess(experiment.index("Modo sin pruebas"), experiment.index("## Diff completo"))
+        self.assertNotIn("Modo sin pruebas", reviewer_prompt("req", "plan", "diff", False, "build", "- x"))
+
     async def test_a_failing_unit_run_is_shown_to_the_reviewer_and_the_task_still_fails_in_verify_final(self):
         async with K.real_kit(vscript(needs_e2e=False), tasks=V) as r:
             r.rt.unit.argv = K.unit_argv(exit_later=1, counter=str(r.tmp / "unit.count"))

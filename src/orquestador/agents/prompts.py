@@ -130,11 +130,21 @@ def devops_prompt(requirement: str, plan: str, plan_files: list[str], feedback: 
             "cambio mínimo y responde con el JSON del esquema.")
 
 
+UNTESTED_MODE_NOTE = (
+    "## Modo sin pruebas (analysis/experiment)\n"
+    "En este modo el orquestador NO ejecuta pruebas unitarias, e2e ni capturas: una persona las corre después, fuera del "
+    "orquestador. No reportes su ausencia (ni la de `npm test`/`pnpm test`, capturas o recorridos con teclado) como `blocker` "
+    "ni `major`: anótala, si quieres, como un único `nit` «verificación pendiente de persona». Juzga el cambio con el diff, el "
+    "plan, el build y las reglas del repositorio; lo que sí veas mal en ellos sigue siendo `major` o `blocker`.\n\n")
+
+
 def reviewer_prompt(requirement: str, plan: str, diff: str, truncated: bool, build_summary: str, tests_summary: str | None = None,
                     context: str = "") -> str:
     trunc = ("\n**ATENCIÓN: el diff fue TRUNCADO por tamaño. No puedes aprobar un cambio que no viste completo.**\n"
              if truncated else "")
-    tests = ("" if tests_summary is None else
+    # proto.9: tests_summary is None only in modes that never run tests (analysis/experiment). Without this note the reviewer
+    # flags the missing test run as `major` in every round and the task always ends in HUMAN-INTERVENTION.
+    tests = (UNTESTED_MODE_NOTE if tests_summary is None else
              "## Pruebas ejecutadas por el orquestador (modo verify; es la evidencia: no pidas ni afirmes que falta `npm test` si aparece aquí)\n"
              f"{quote(tests_summary)}\n\n")
     return (f"{requirement_block(requirement)}\n## Plan aprobado\n{quote(plan)}\n\n"
