@@ -141,7 +141,7 @@ class PrepareTests(unittest.TestCase):
 class PnpmConfigTests(unittest.TestCase):
     def test_stack_and_prototype_repo(self):
         st = STACKS["angular-pnpm"]
-        self.assertEqual((st.build, st.unit, st.test_report, st.prepare), ("pnpm build", "pnpm test", "npm-count", "pnpm contracts"))
+        self.assertEqual((st.build, st.unit, st.test_report, st.prepare), ("pnpm build:preview", "pnpm test", "npm-count", "pnpm contracts"))
         self.assertEqual(STACKS["angular-npm"].prepare, "")
         self.assertIn("angular-pnpm", KIND_STACKS["frontend"])
         self.assertEqual(NODE_STACKS, {"angular-npm", "angular-pnpm"})
@@ -150,7 +150,7 @@ class PnpmConfigTests(unittest.TestCase):
 
     def test_prompts_use_the_stack_commands_with_npm_fallback(self):
         st = STACKS["angular-pnpm"]
-        self.assertIn("`pnpm build`", implementer_prompt("r", "p", [], stack=st))
+        self.assertIn("`pnpm build:preview`", implementer_prompt("r", "p", [], stack=st))
         self.assertIn("`pnpm test`", unit_tester_prompt("r", "p", [], "d", stack=st))
         self.assertIn("`npm run build`", implementer_prompt("r", "p", []))
         self.assertIn("`npm test -- --watch=false`", unit_tester_prompt("r", "p", [], "d"))

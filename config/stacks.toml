@@ -12,7 +12,7 @@ test_report = "npm-count"
 [stacks.angular-pnpm]                                # proto.1: sin pnpm en el PATH se usa `corepack pnpm`
 implementer = "frontend_implementer"
 unit_tester = "unit_tester"
-build = "pnpm build"
+build = "pnpm build:preview"                          # el kit entrega y verifica la preview (config `preview`: budget inicial 3MB/aviso 2MB); `pnpm build` cae en `production` (2MB), mas estricto que el estandar del propio kit
 unit = "pnpm test"                                   # el script del repo ya lleva --watch=false
 test_report = "npm-count"
 prepare = "pnpm contracts"                           # genera `generated/` (fuera de Git) antes de build/test, una vez por worktree
