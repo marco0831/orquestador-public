@@ -185,3 +185,17 @@ title = "El revisor no debe exigir pruebas en modo experiment"
 detail = "Visto el 2026-12-02 en T-20261201-hito5b y T-20261202-hito6: en el prototipo (modos analysis y experiment) nadie corre pnpm test ni capturas, pero el code_reviewer pide su resultado como hallazgo major y rechaza 4 veces hasta HUMAN-INTERVENTION, aunque el código esté bien. Además el implementer recibe Bash denegado. Opciones: (a) en experiment, el reviewer marca la verificación como pendiente de persona en vez de request_changes; (b) habilitar verify en el prototipo (build y unit con pnpm, capturas con pnpm captura) para que la evidencia exista. Decide persona; (b) probablemente requiere ADR. Hecho 2026-12-02: opción (a), UNTESTED_MODE_NOTE en reviewer_prompt (agents/prompts.py) cuando no hay tests_summary; (b) sigue abierta."
 status = "hecho"
 lane = "persona"
+
+[[items]]
+id = "proto.10"
+title = "Quitar (o cambiar) el límite de 60 min de espera por bloqueos de archivos"
+detail = "Pedido por el usuario el 2026-12-03: no le está funcionando. En la tanda 1 de los hitos 6 y 7 (10 subtareas del prototipo en paralelo) todas tocan proyecto/ESTADO.md y proyecto/spec/observaciones-v1.1.md, así que se encadenan por bloqueos; cuando una queda en HUMAN-INTERVENTION o tarda, las demás vencen [locks] max_wait_minutes = 60 (config/scheduler.toml) y caen en HUMAN-INTERVENTION sin haber hecho nada (pasó 3 veces: 9 tareas, luego facturacion-r3). Cada una exige aprobar en consola y relanzar. Opciones: (a) quitar el tope (esperar sin límite mientras la tarea que bloquea no sea terminal); (b) no contar el tiempo mientras la que bloquea espera a una persona; (c) que ESTADO.md y observaciones-v1.1.md no se bloqueen y los integre el orquestador o una persona al cerrar. Decide persona; revisar si requiere ADR."
+status = "pendiente"
+lane = "persona"
+
+[[items]]
+id = "proto.11"
+title = "Reusar el trabajo ya hecho por un agente en vez de descartarlo"
+detail = "Pedido por el usuario el 2026-12-03. En la tanda 1 de los hitos 6 y 7 se tiró trabajo hecho varias veces: (1) una tarea en failed no se reejecuta y la nueva (-r2, -r3) empieza de cero, con plan nuevo, gate nuevo y otra vez explorador/analista (h7-mes-gratis-r2 tenía 8 archivos hechos cuando el límite de uso la tumbó); (2) aprobar HUMAN-INTERVENTION manda la tarea a 4 reintentos más en lugar de aceptar el trabajo, y rechazarla la cancela sin entregar el resultado: hubo que respaldar cada worktree a mano con git diff a _orq-hu/*.patch; (3) en modo experiment la rama orq/exp-<id> queda SIN commits (el diff vive solo en el worktree sin confirmar), así que integrar exige aplicar parches a mano y resolver choques. Propuestas: (a) `orq tasks retry <id>` que reanude una tarea failed desde el último nodo bueno, conservando plan aprobado y worktree; (b) en HUMAN-INTERVENTION, opción «aceptar tal cual» que cierre la tarea con su diff sin más reintentos; (c) en experiment, commit local en orq/exp-<id> al cerrar (sin push) para poder hacer merge/cherry-pick; (d) al cancelar o fallar, guardar siempre el diff como evidencia. Decide persona; (b) y (c) tocan estados y la regla de no publicar: revisar ADR 0005/0019/0035."
+status = "pendiente"
+lane = "persona"
