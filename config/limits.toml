@@ -4,9 +4,9 @@
 
 [policy]
 contract_retries = 1          # reintentos si la salida no cumple el contrato (se cobra cada run)
-max_diff_chars = 60000        # diff máximo que recibe el reviewer; si se trunca, NO puede aprobar
+max_diff_chars = 200000        # diff máximo que recibe el reviewer; si se trunca, NO puede aprobar
 build_timeout_s = 900         # `npm run build` ejecutado por el orquestador tras el implementer
-review_context_chars = 80000  # ADR 0038 F3: contexto del reviewer sin herramientas (CLAUDE.md, plan_files completos, usos); aparte del diff
+review_context_chars = 300000  # ADR 0038 F3: contexto del reviewer sin herramientas (CLAUDE.md, plan_files completos, usos); aparte del diff
 review_max_symbols = 15       # símbolos cambiados cuyos usos busca el orquestador fuera del plan
 review_max_hits = 10          # apariciones mostradas por símbolo (2 líneas de contexto)
 

@@ -16,11 +16,20 @@ def quote(text: str) -> str:
     return "\n".join("| " + ln for ln in (text or "").split("\n"))
 
 
+# Estilo de respuesta que el orquestador antepone al prompt de rol de CADA agente, para que respondan al grano
+# (menos tokens). No toca `compose_append_prompt` ni el presupuesto de contexto/memoria.
+CONCISE_DIRECTIVE = (
+    "## Estilo de respuesta (orquestador)\n"
+    "Responde de forma concisa y directa: ve al resultado, sin preámbulos ni resúmenes finales ni narrar los "
+    "pasos. Mantén toda la precisión técnica y respeta siempre el esquema de salida (--json-schema) cuando aplique.\n\n"
+)
+
+
 def load_system_prompt(prompts_dir: Path, agent: str) -> str:
     p = Path(prompts_dir) / f"{agent}.md"
     if not p.is_file():
         raise ConfigError(f"falta el prompt de rol del agente {agent}: {p}")
-    return p.read_text(encoding="utf-8")
+    return CONCISE_DIRECTIVE + p.read_text(encoding="utf-8")
 
 
 def requirement_block(requirement: str) -> str:

@@ -18,10 +18,10 @@ class AgentLimit(BaseModel):
 class LimitsPolicy(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     contract_retries: int = Field(ge=0, le=2)
-    max_diff_chars: int = Field(ge=1000, le=200_000)
+    max_diff_chars: int = Field(ge=1000, le=500_000)
     build_timeout_s: float = Field(gt=0, le=3600)
     # ADR 0038, Fase 3: contexto del code_reviewer (sin contar el diff) y búsqueda de usos de los símbolos cambiados.
-    review_context_chars: int = Field(default=80_000, ge=10_000, le=200_000)
+    review_context_chars: int = Field(default=80_000, ge=10_000, le=500_000)
     review_max_symbols: int = Field(default=15, ge=0, le=50)
     review_max_hits: int = Field(default=10, ge=1, le=50)
 
