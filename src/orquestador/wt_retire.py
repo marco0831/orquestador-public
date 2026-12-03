@@ -233,6 +233,27 @@ class RetireService:
     def retire(self, task_id: str, *, save_patch: bool = False) -> dict:
         return self.execute(self.plan(task_id, save_patch=save_patch))
 
+    def save_patch_only(self, task_id: str) -> dict | None:
+        """Guarda y VERIFICA el diff sucio como evidencia, SIN descartar ni retirar nada. None si el worktree está limpio.
+        Exige tarea en estado terminal (llamar después de marcar `cancelled`)."""
+        p = self.plan(task_id, save_patch=True)
+        if not p.dirty:
+            return None
+        log = {"ts": _now(), "user": getpass.getuser(), "task": task_id, "repo": p.repo_short, "branch": p.branch, "head": p.head,
+               "worktree": str(p.path), "save_patch": True, "patch_only": True,
+               "dirty": [f"{e.code} {e.path}" for e in p.tracked] + [f"?? {u}" for u, _ in p.untracked]}
+        try:
+            log["archive"] = self._save_and_verify(p)
+            log["verified"] = True
+            log["result"] = "ok"
+            return log["archive"]
+        except BaseException as e:
+            log["result"] = "error"
+            log["error"] = f"{type(e).__name__}: {e}"
+            raise
+        finally:
+            self._journal(task_id, log)
+
     @staticmethod
     def _assert_canary(repo_path: Path, before: dict, when: str) -> None:
         after = canary(repo_path)

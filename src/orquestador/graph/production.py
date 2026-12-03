@@ -56,7 +56,8 @@ def build_production_wiring(conn: sqlite3.Connection, rm: RepoManager, cfg: Sche
     return Wiring(
         release_verifier=make_release_verifier(conn),
         cierre_verifier=make_release_verifier(conn, gate="GATE-CIERRE", extra=gate_fingerprint.resume_extra(conn)),
-        locks=FileLockManager(conn, max_wait_s=cfg.locks.max_wait_s),
+        locks=FileLockManager(conn, max_wait_s=cfg.locks.max_wait_s,
+                           wait_while_holder_active=cfg.locks.wait_while_holder_active),
         write_verifier=make_layer3_verifier(rm.guard, worktree_of_task(conn)),
         interruption_guard=make_interruption_guard(conn),
         memory=MemoryWiring(conn, lambda short: rm.repo(short).path, rm.guard),

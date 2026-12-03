@@ -9,11 +9,14 @@
   Se liberan cuando la tarea termina (`done`, `failed`, `cancelled`). **Una tarea `interrupted`/en revisión humana los conserva**:
   un run con escritura interrumpido deja archivos a medias y otra tarea no debe entrar antes de que una persona decida.
 - Viven en `domain.sqlite`: sobreviven a una caída del proceso.
-- Espera máxima (`max_wait_s`, 60 min por defecto): pasada, la tarea va a HUMAN-INTERVENTION.
+- Espera máxima (`max_wait_s`, 60 min por defecto; `inf` = sin tope): pasada, la tarea va a HUMAN-INTERVENTION, salvo que
+  `wait_while_holder_active` (por defecto sí) y TODAS las tareas que retienen los bloqueos sigan en un estado no terminal:
+  el bloqueo se liberará solo, así que no vence. Si algún holder ya terminó, aplica el tope normal.
 """
 from __future__ import annotations
 
 import json
+import math
 import re
 import sqlite3
 from dataclasses import dataclass
@@ -23,6 +26,7 @@ from typing import Callable
 from .errors import OrchestratorError
 
 TERMINAL = ("done", "failed", "cancelled")
+HOLDER_TERMINAL = ("done", "failed", "blocked", "cancelled")   # un holder en estos estados ya no liberará solo la espera
 _ABS = re.compile(r"^([A-Za-z]:|/|\\\\)")
 
 
@@ -78,9 +82,11 @@ def _parse(ts: str) -> datetime:
 
 class FileLockManager:
     def __init__(self, conn: sqlite3.Connection, *, max_wait_s: float = 3600.0,
+                 wait_while_holder_active: bool = False,
                  now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> None:
         self.conn = conn
         self.max_wait_s = max_wait_s
+        self.wait_while_holder_active = wait_while_holder_active
         self._now = now
 
     def _stamp(self) -> str:
@@ -148,9 +154,30 @@ class FileLockManager:
         return freed
 
     # ---- espera ---------------------------------------------------------------------------
+    def _statuses(self, task_ids: list[str]) -> dict[str, str]:
+        if not task_ids:
+            return {}
+        rows = self.conn.execute(
+            f"SELECT id, status FROM tasks WHERE id IN ({','.join('?' * len(task_ids))})", task_ids).fetchall()
+        return {r[0]: r[1] for r in rows}
+
     def waiting_expired(self, task_id: str) -> bool:
-        row = self.conn.execute("SELECT since FROM lock_waits WHERE task_id=?", (task_id,)).fetchone()
-        return bool(row) and (self._now() - _parse(row[0])).total_seconds() >= self.max_wait_s
+        if math.isinf(self.max_wait_s):
+            return False
+        row = self.conn.execute("SELECT since, repo_short, files_json FROM lock_waits WHERE task_id=?",
+                                (task_id,)).fetchone()
+        if row is None:
+            return False
+        if (self._now() - _parse(row[0])).total_seconds() < self.max_wait_s:
+            return False
+        if self.wait_while_holder_active:
+            holders = sorted({c.holder for c in self.conflicts(task_id, row[1], json.loads(row[2]))})
+            if holders:
+                st = self._statuses(holders)
+                # un holder sin fila en `tasks` no cuenta como vivo
+                if all(st.get(h) is not None and st[h] not in HOLDER_TERMINAL for h in holders):
+                    return False
+        return True
 
     def reset_wait(self, task_id: str) -> None:
         self.conn.execute("DELETE FROM lock_waits WHERE task_id=?", (task_id,))

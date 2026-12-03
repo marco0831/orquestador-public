@@ -103,6 +103,7 @@ def build_guard(cfg: ReposConfig, sandbox_root: Path | None = None) -> GitGuard:
         forbidden_roots=list(cfg.workspace.forbidden_git_roots),
         forbidden_remotes=forbidden,
         allowed_remotes={r.remote for r in cfg.repos},
+        allowed_local_bases={r.base_branch for r in cfg.repos if getattr(r, "worktree_base", "origin") == "local"},
         sandbox_root=sandbox_root,
     ))
 
@@ -113,6 +114,13 @@ def sha256_file(p: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _start_ref(repo) -> str:
+    """Ref de la que sale el worktree: la rama LOCAL (`worktree_base = "local"`, proto.7) o `<remote>/<base_branch>` (por defecto)."""
+    if getattr(repo, "worktree_base", "origin") == "local":
+        return repo.base_branch
+    return f"{repo.remote}/{repo.base_branch}"
 
 
 class RepoManager:
@@ -182,12 +190,13 @@ class RepoManager:
         path = Path(self.cfg.workspace.worktrees_root) / f"{short}-{task}"
         if path.exists():
             raise OrchestratorError(f"el worktree ya existe: {path}")
-        if do_fetch:
+        local = getattr(repo, "worktree_base", "origin") == "local"
+        if do_fetch and not local:
             self.fetch(short)
-        start = f"{repo.remote}/{repo.base_branch}"
+        start = _start_ref(repo)
         base = self.guard.run(["rev-parse", "--verify", "--quiet", start], repo.path)
         if base.returncode != 0:
-            raise OrchestratorError(f"no existe {start} (haz fetch)")
+            raise OrchestratorError(f"no existe {start}" + ("" if local else " (haz fetch)"))
         r = self.guard.run(["worktree", "add", "--no-track", "-b", branch, str(path), start], repo.path)
         if r.returncode != 0:
             raise OrchestratorError(f"git worktree add falló: {r.stderr.strip()}")
@@ -196,7 +205,7 @@ class RepoManager:
         self.guard.out(["config", f"branch.{branch}.merge", f"refs/heads/{branch}"], path)
         sha = self.guard.out(["rev-parse", "HEAD"], path).strip()
         if sha != base.stdout.strip():
-            raise OrchestratorError("el worktree no parte de origin/<base>")
+            raise OrchestratorError(f"el worktree no parte de {start}")
         return Worktree(short, path, branch, sha)
 
     def readiness(self, short: str) -> str | None:
@@ -206,9 +215,9 @@ class RepoManager:
            (los worktrees salen de `origin/<base>`); 2. su `node_modules` debe corresponder al lockfile (criterio 12).
         """
         repo = self.repo(short)
-        start = f"{repo.remote}/{repo.base_branch}"
+        start = _start_ref(repo)
         if self.guard.run(["rev-parse", "--verify", "--quiet", start], repo.path).returncode != 0:
-            return f"no existe {start} (haz fetch)"
+            return f"no existe {start}" + ("" if start == repo.base_branch else " (haz fetch)")
         stack = getattr(repo, "stack", "angular-npm")
         if stack not in NODE_STACKS:          # Etapa 12: un repo Gradle no tiene package.json ni node_modules
             return None

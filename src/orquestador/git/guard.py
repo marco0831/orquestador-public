@@ -50,6 +50,7 @@ class GitPolicy:
     forbidden_roots: list[Path] = field(default_factory=list)  # microfronts\
     forbidden_remotes: set[str] = field(default_factory=lambda: {"gitlab"})
     allowed_remotes: set[str] = field(default_factory=lambda: {"origin"})
+    allowed_local_bases: set[str] = field(default_factory=set)   # proto.7: ramas base LOCALES que un repo con worktree_base="local" puede usar como punto de partida
     sandbox_root: Path | None = None       # SOLO para el servicio de retiro (verificar un patch); fuera de microfronts\\ y de _wt\\
     # Etapa 12 F3a (decisión 1): repos `access = "read"`. En su checkout principal solo se permite lo que toca METADATOS de .git para
     # crear y quitar worktrees (fetch del remote permitido, worktree add/remove/prune, upstream y borrado de ramas orq/*). Nunca add,
@@ -375,8 +376,10 @@ class GitGuard:
             _, _, _, branch, path, start = rest
             if not is_orq_branch(branch):
                 raise GitBlocked("worktree add: la rama debe ser orq/*")
-            if not start.startswith("origin/") or not SAFE_NAME.match(start[len("origin/"):].replace("/", "-")):
-                raise GitBlocked("worktree add: el punto de partida debe ser origin/<rama> (nunca el dev local)")
+            origin_ok = start.startswith("origin/") and bool(SAFE_NAME.match(start[len("origin/"):].replace("/", "-")))
+            local_ok = start in self.p.allowed_local_bases and bool(SAFE_NAME.match(start.replace("/", "-")))
+            if not origin_ok and not local_ok:
+                raise GitBlocked("worktree add: el punto de partida debe ser origin/<rama>, o una rama base local autorizada (worktree_base='local')")
             if root is None or not _within(_norm(path), root) or _norm(path) == root:
                 raise GitBlocked("worktree add: la ruta debe estar bajo _wt\\")
             return

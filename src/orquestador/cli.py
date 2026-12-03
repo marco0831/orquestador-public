@@ -43,6 +43,9 @@ def _parser() -> argparse.ArgumentParser:
     tam = tsub.add_parser("amend", help="cambia el requerimiento SIN cambiar el id (solo pending o esperando GATE-PLAN; ADR 0036)")
     tam.add_argument("id")
     tam.add_argument("--requirement-file", required=True)
+    tcn = tsub.add_parser("cancel", help="cancela una tarea atascada: estado terminal 'cancelled', libera sus bloqueos de archivos y conserva rama/worktree/evidencia")
+    tcn.add_argument("id")
+    tcn.add_argument("--chat", action="store_true", help="MODO CHAT (ADR 0035): sin teclear el id; exige [gates] chat = true")
     tc = tsub.add_parser("create", help="crea una tarea (modo, tope de gasto y requerimiento)")
     tc.add_argument("--repo", required=True, help="repo autorizado: candidato | metria | staffpanel")
     tc.add_argument("--mode", required=True, choices=list(T.MODES),
@@ -489,7 +492,12 @@ async def _run_scheduler(boot, lock, stub_nodes: bool, ids: list[str] | None = N
             on_done = None
             if not stub_nodes and boot.scheduler.retire.auto_clean_on_done:
                 retire_svc = RetireService(rm, conn, paths.logs_dir())
-                on_done = lambda tid: try_retire_clean(retire_svc, tid)
+
+                def on_done(tid, _svc=retire_svc, _conn=conn):
+                    from .auto_retire import try_commit_experiment
+                    sha = try_commit_experiment(_svc, _conn, tid)
+                    detail = try_retire_clean(_svc, tid)
+                    return "; ".join(x for x in [(f"commit experiment {sha}" if sha else None), detail] if x) or None
             _, sched, _ = build_production(conn, Behavior(), saver, boot.scheduler, rm, boot.permissions, lock, runtime,
                                            only=only, initial_state=initial, gate_snapshotter=snapshotter,
                                            notifier=None if stub_nodes else Notifier(), watch=watch,
@@ -642,6 +650,33 @@ async def _tasks_amend(task_id: str, req_file: str) -> None:
         conn.close()
         lock.release()
     console.print(f"[green]Tarea editada[/green]: {task_id} vuelve a pending | requerimiento {sha[:12]}… (el anterior se conserva)")
+
+
+def cmd_tasks_cancel(task_id: str, chat: bool) -> None:
+    from .cancel import cancel_task
+    from .instance import InstanceLock
+    if chat:
+        _require_chat_mode(bootstrap(CONFIG_DIR, os.environ))   # ADR 0035: el "ok" ya se dio en el chat
+    elif not stdin_is_real_console():
+        raise GateError("Cancelar una tarea exige una terminal interactiva (TTY)")
+    lock = InstanceLock(paths.data_dir() / "orchestrator.lock").acquire()   # no se cancela con un run activo
+    conn = init_db(paths.domain_db())
+    try:
+        if not chat:
+            typed = input(f"Teclea el id de la tarea ({task_id}) para confirmar: ").strip()
+            if typed != task_id:
+                raise GateError("el id tecleado no coincide; no se cancela nada")
+        with _repo_manager_session("cancel") as rm:
+            res = cancel_task(conn, task_id, rm=rm, logs_dir=paths.logs_dir())
+    finally:
+        conn.close()
+        lock.release()
+    console.print(f"[green]Tarea cancelada[/green]: {task_id} | bloqueos liberados: {res['freed_locks']}", markup=True, highlight=False)
+    console.print(f"Se conservan: rama {res['branch'] or '-'} | worktree {res['worktree'] or '-'} | evidencia", markup=False, highlight=False)
+    if res.get("patch"):
+        console.print(f"Diff guardado como evidencia: {res['patch']}", markup=False, highlight=False)
+    if res.get("patch_error"):
+        console.print(f"No se pudo guardar el diff ({res['patch_error']}); el worktree se conserva intacto", markup=False, highlight=False)
 
 
 def cmd_tasks_list() -> None:
@@ -842,6 +877,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "tasks":
             if args.action == "amend":
                 asyncio.run(_tasks_amend(args.id, args.requirement_file))
+            elif args.action == "cancel":
+                cmd_tasks_cancel(args.id, getattr(args, "chat", False))
             else:
                 cmd_tasks_create(args) if args.action == "create" else cmd_tasks_list()
         elif args.cmd == "auto":

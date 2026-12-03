@@ -1,3 +1,4 @@
+import math
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -143,8 +144,11 @@ class SchedulerConfigTests(unittest.TestCase):
         cfg = load_scheduler(CONFIG / "scheduler.toml")
         self.assertEqual(cfg.locks.max_wait_minutes, 60)
         self.assertEqual(cfg.locks.max_wait_s, 3600)
+        # proto.10: 0 = sin tope (espera infinita) ahora es válido; un negativo no
+        c0 = SchedulerConfig.model_validate({**cfg.model_dump(), "locks": {"max_wait_minutes": 0}})
+        self.assertEqual(c0.locks.max_wait_s, math.inf)
         with self.assertRaises(Exception):
-            SchedulerConfig.model_validate({**cfg.model_dump(), "locks": {"max_wait_minutes": 0}})
+            SchedulerConfig.model_validate({**cfg.model_dump(), "locks": {"max_wait_minutes": -1}})
 
 
 class SchedulerLockFlowTests(unittest.IsolatedAsyncioTestCase):

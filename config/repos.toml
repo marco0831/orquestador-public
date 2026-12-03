@@ -20,6 +20,7 @@ modes = ["analysis", "experiment"]
 e2e = false
 slug = "DobleCinco/prototype_involve"
 stack = "angular-pnpm"
+worktree_base = "local"   # proto.7: el worktree sale de la rama LOCAL (sus commits no se publican en origin; nunca push)
 
 # ---- Backend (registrado 2026-12-01): con escritura (proyecto fullstack con el prototipo). base_branch = rama actual de cada checkout
 # (process y start en main; el resto en dev). [V] 2026-12-01: el origin de catalog, document, gateway y start apunta a GitLab;

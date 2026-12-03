@@ -1,6 +1,7 @@
 """Carga de scheduler.toml (concurrencia, reintentos, topes de gasto y autonomía 10b)."""
 from __future__ import annotations
 
+import math
 import tomllib
 from pathlib import Path
 from typing import Literal
@@ -66,18 +67,19 @@ class SpendSection(BaseModel):
 
 class LocksSection(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-    max_wait_minutes: float = 60.0      # espera máxima por bloqueos de archivos; luego HUMAN-INTERVENTION
+    max_wait_minutes: float = 60.0      # espera máxima por bloqueos de archivos; luego HUMAN-INTERVENTION (0 = sin tope)
+    wait_while_holder_active: bool = False   # opt-in (actívalo en scheduler.toml): true = no vence mientras las tareas que bloquean sigan vivas (no terminales)
 
     @field_validator("max_wait_minutes")
     @classmethod
     def _pos(cls, v: float) -> float:
-        if v <= 0:
-            raise ValueError("max_wait_minutes debe ser > 0")
+        if v < 0:
+            raise ValueError("max_wait_minutes debe ser >= 0 (0 = sin tope)")
         return v
 
     @property
     def max_wait_s(self) -> float:
-        return self.max_wait_minutes * 60
+        return math.inf if self.max_wait_minutes == 0 else self.max_wait_minutes * 60
 
 
 class PortsSection(BaseModel):

@@ -5,6 +5,7 @@ import os
 import re
 import tomllib
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 
@@ -48,6 +49,9 @@ class RepoConfig(BaseModel):
     kind: str = "frontend"
     access: str = "write"          # "read": nadie escribe (ni Git del orquestador) salvo permiso por tarea (F3)
     stack: str = "angular-npm"
+    # proto.7: de dónde sale el worktree. "origin" (por defecto) = `<remote>/<base_branch>` tras fetch; "local" = la rama LOCAL `base_branch`
+    # (sin fetch ni push: los commits locales llegan al worktree). Para repos cuya base aún no se publica (p. ej. el prototipo).
+    worktree_base: Literal["origin", "local"] = "origin"
 
     @field_validator("slug")
     @classmethod

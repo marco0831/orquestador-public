@@ -159,6 +159,21 @@ class GitGuardTests(unittest.TestCase):
             with self.subTest(argv=argv):
                 self.blocked(argv)
 
+    def test_worktree_add_from_authorized_local_base(self):
+        """proto.7: con worktree_base='local' el guard acepta la rama base LOCAL autorizada, pero solo esa."""
+        from orquestador.git.guard import GitGuard, GitPolicy
+        good = str(self.e.wt_root / "repoA-local")
+        g = GitGuard(GitPolicy(writable_repos=[self.e.repo], worktrees_root=self.e.wt_root,
+                               allowed_local_bases={"dev"}))
+        g.check(["worktree", "add", "--no-track", "-b", "orq/ok-2", good, "dev"], self.e.repo)   # base local autorizada
+        for argv in (
+            ["worktree", "add", "--no-track", "-b", "orq/ok-2", good, "otra"],    # local NO autorizada
+            ["worktree", "add", "--no-track", "-b", "orq/ok-2", good, "HEAD"],
+        ):
+            with self.subTest(argv=argv), self.assertRaises(GitBlocked):
+                g.check(argv, self.e.repo)
+        self.blocked(["worktree", "add", "--no-track", "-b", "orq/ok-2", good, "dev"])   # sin allowlist (self.e.guard) sigue bloqueada
+
     def test_worktree_remove_rules(self):
         self.ok(["worktree", "remove", str(self.wt)])
         self.blocked(["worktree", "remove", "--force", str(self.wt)])

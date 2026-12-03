@@ -17,7 +17,8 @@ opus = 0.80
 # analista = 0.36 se retiró (ADR 0038): se calibró con sonnet y con herramientas; con opus rige la reserva del modelo (0.80) hasta tener >= 3 corridas.
 
 [locks]
-max_wait_minutes = 60     # espera máxima por bloqueos de archivos de otra tarea; luego HUMAN-INTERVENTION
+max_wait_minutes = 60     # espera máxima por bloqueos de archivos de otra tarea; luego HUMAN-INTERVENTION. 0 = sin tope (espera infinita)
+wait_while_holder_active = true   # true = la espera NO vence mientras la tarea que bloquea siga viva (no terminal); si ya terminó, aplica el tope
 
 [ports]
 # Puerto por tarea para servir la app en las pruebas E2E (Etapa 8): base + hash(tarea) % count, con verificación de puerto libre.
